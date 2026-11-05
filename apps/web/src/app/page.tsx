@@ -117,8 +117,7 @@ export default function Landing() {
       </section>
 
       {/* ------------------------------------------------ como funciona + vídeo */}
-      <section id="como-funciona" className="relative isolate overflow-hidden bg-brand-950 text-white">
-        <Image src="/img/hero-background.webp" alt="" fill sizes="100vw" className="-z-10 object-cover opacity-25 mix-blend-luminosity" />
+      <section id="como-funciona" className="bg-brand-950 text-white">
         <div className={`${GUTTER} py-12 md:py-16`}>
           <div className="mx-auto max-w-xl text-center">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#a9d43f]">{t('landing.how.kicker')}</p>
