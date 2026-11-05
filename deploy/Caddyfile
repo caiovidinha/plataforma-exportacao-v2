@@ -1,0 +1,13 @@
+# HTTPS automático (Let's Encrypt) para o domínio em $DOMAIN. Tudo passa pelo Next (que encaminha /api/* à API).
+{$DOMAIN} {
+	encode gzip zstd
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+	request_body {
+		max_size 20MB
+	}
+	reverse_proxy web:3000
+}

@@ -10,3 +10,5 @@ storage/
 prompts/
 coverage/
 .turbo/
+
+.env.production

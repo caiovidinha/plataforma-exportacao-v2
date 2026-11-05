@@ -62,6 +62,10 @@ Em produção o seed só cria o administrador se `SEED_ADMIN_EMAIL` e `SEED_ADMI
 
 Todas as variáveis estão em [`.env.example`](.env.example). Em produção troque `JWT_SECRET` e `SECRETS_MASTER_KEY` (`openssl rand -base64 32`), use `DB_DRIVER=pg`, `COOKIE_SECURE` e `WEB_ORIGIN`/`PUBLIC_API_URL` reais.
 
+## Deploy
+
+Passo a passo sem custo (VM gratuita + Docker + HTTPS) em [`docs/deploy.md`](docs/deploy.md); seed de produção idempotente com equipe, parceiros provisórios, chave de preço e tarifas.
+
 ## O que ainda depende de decisão externa
 
 - **Endpoints reais dos parceiros:** os adapters de despachante e marítimo têm mapeamento *provisório*; a documentação de cada parceiro define o definitivo (ver guia).
