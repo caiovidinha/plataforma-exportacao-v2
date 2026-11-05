@@ -50,13 +50,13 @@ export class AdapterRegistry {
           .from(partnerIntegrations)
           .where(and(eq(partnerIntegrations.partnerId, partnerId), eq(partnerIntegrations.enabled, true)))
           .orderBy(desc(partnerIntegrations.environment)) // PRODUCTION antes de SANDBOX
-    const eligible = opts.integrationId ? rows : rows.filter((r) => ctx.config.NODE_ENV !== 'production' || r.environment === 'PRODUCTION')
+    const eligible = opts.integrationId ? rows : rows.filter((r) => ctx.config.NODE_ENV !== 'production' || ctx.config.ALLOW_SANDBOX || r.environment === 'PRODUCTION')
     const row = eligible[0]
     if (!row) return null
 
     const adapterId = (row.config.adapter as string | undefined) ?? defaultAdapterId(partnerRow.type, row.mode)
     // o parceiro simulado nunca atende operações reais
-    if (adapterId === 'sandbox' && ctx.config.NODE_ENV === 'production') return null
+    if (adapterId === 'sandbox' && ctx.config.NODE_ENV === 'production' && !ctx.config.ALLOW_SANDBOX) return null
     const adapter = this.adapters.get(adapterId)
     if (!adapter) return null
 

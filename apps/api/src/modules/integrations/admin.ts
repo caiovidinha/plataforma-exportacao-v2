@@ -231,7 +231,7 @@ export async function listDataShares(ctx: AppContext, q: { partnerId?: string; c
  * (emitindo rastreio e documentos fictícios), para exercitar o fluxo completo sem parceiros reais.
  */
 export async function simulateSandboxStage(ctx: AppContext, actorId: string, shipmentId: string) {
-  if (ctx.config.NODE_ENV === 'production') throw conflict('not_available_in_production')
+  if (ctx.config.NODE_ENV === 'production' && !ctx.config.ALLOW_SANDBOX) throw conflict('not_available_in_production')
   const { s } = await getShipmentRow(ctx, shipmentId)
   if (s.status !== 'IN_PROGRESS') throw conflict('shipment_closed')
   const tasks = (await ctx.db.select().from(shipmentTasks).where(and(eq(shipmentTasks.shipmentId, shipmentId), eq(shipmentTasks.stage, s.stage)))).filter(

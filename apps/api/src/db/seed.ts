@@ -4,7 +4,7 @@ import { and, count, eq } from 'drizzle-orm'
 import { CORE_PARTNER_TYPES, PARTNER_META, PRICING_SERVICES, productInputSchema, sectionsFor, tariffInputSchema, type CompanyType, type PartnerType } from '@amazon-trade/shared'
 import { createContext } from '../bootstrap'
 import type { AppContext } from '../context'
-import { hashPassword, randomToken } from '../lib/crypto'
+import { hashPassword } from '../lib/crypto'
 import { createProduct } from '../modules/catalog/service'
 import { storeFile } from '../modules/files/service'
 import type { AuthContext } from '../plugins/auth'
@@ -15,19 +15,32 @@ import { companies, companyMembers, companySections, partnerIntegrations, partne
 /**
  * SEED idempotente (pode rodar a cada deploy).
  *
- * PRODUÇÃO (NODE_ENV=production) — tudo o que a operação precisa, sem clientes falsos:
+ * PERFIL COMPLETO (`--demo` ou SEED_PROFILE=full) — igual ao ambiente local: equipe, parceiros SANDBOX, empresas
+ *   aprovadas, produtos com foto. Em produção exige ALLOW_SANDBOX=true e SEED_DEMO_PASSWORD (>= 12 caracteres;
+ *   nenhuma senha fixa em código é usada). Para ambientes de demonstração/teste — não misture com dados reais.
+ *
+ * PRODUÇÃO (NODE_ENV=production) — perfil enxuto, tudo o que a operação precisa, sem clientes falsos:
  *   - equipe: SEED_ADMIN_* (obrigatório), SEED_OPS_* e SEED_COMPLIANCE_* (opcionais)
  *   - parceiros: um por tipo do núcleo, em modo MANUAL (a operação recebe a tarefa no backoffice até a
  *     integração real ser configurada); e-mail de contato opcional em SEED_PARTNER_EMAIL
  *   - preços: chave por serviço em TABELA e tarifas — as do arquivo SEED_TARIFFS_FILE (JSON de TariffInput[])
  *     ou, na falta dele, as tarifas de AMOSTRA marcadas `isSample`
- *   - dados de demonstração só com SEED_ALLOW_DEMO=true (senhas aleatórias, impressas uma vez)
  *
  * DESENVOLVIMENTO — usuários de equipe, parceiros SANDBOX e, com `--demo`, empresas/produtos de demonstração.
  * As credenciais fixas abaixo existem SOMENTE fora de produção.
  */
 const DEV_PASSWORD = 'AmazonTrade#2026'
 const isProd = (ctx: AppContext) => ctx.config.NODE_ENV === 'production'
+const wantsFull = () => process.argv.includes('--demo') || process.env.SEED_PROFILE === 'full'
+
+/** Senha das contas de equipe/demonstração do perfil completo: fixa só fora de produção. */
+function demoPasswordFor(ctx: AppContext) {
+  if (!isProd(ctx)) return DEV_PASSWORD
+  const pw = process.env.SEED_DEMO_PASSWORD
+  if (!pw || pw.length < 12) throw new Error('Perfil completo em produção exige SEED_DEMO_PASSWORD com ao menos 12 caracteres')
+  if (!ctx.config.ALLOW_SANDBOX) throw new Error('Perfil completo em produção exige ALLOW_SANDBOX=true (parceiros simulados)')
+  return pw
+}
 
 async function ensureUser(ctx: AppContext, u: { email: string; fullName: string; password: string; platformRole?: 'COMPLIANCE' | 'OPERATIONS' | 'PLATFORM_ADMIN' }) {
   const [existing] = await ctx.db.select().from(users).where(eq(users.email, u.email)).limit(1)
@@ -67,13 +80,14 @@ async function seedStaff(ctx: AppContext) {
       if (email && password) {
         if (password.length < 12) throw new Error(`${prefix}_PASSWORD precisa ter ao menos 12 caracteres`)
         await ensureUser(ctx, { email: email.toLowerCase(), password, fullName, platformRole })
-      } else if (prefix === 'SEED_ADMIN') console.log('[seed] ATENÇÃO: defina SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD para criar o administrador')
+      } else if (prefix === 'SEED_ADMIN' && !wantsFull()) console.log('[seed] ATENÇÃO: defina SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD para criar o administrador')
     }
-    return
+    if (!wantsFull()) return
   }
-  await ensureUser(ctx, { email: 'admin@amazontrade.local', fullName: 'Admin Amazon Trade', password: DEV_PASSWORD, platformRole: 'PLATFORM_ADMIN' })
-  await ensureUser(ctx, { email: 'ops@amazontrade.local', fullName: 'Operações', password: DEV_PASSWORD, platformRole: 'OPERATIONS' })
-  await ensureUser(ctx, { email: 'compliance@amazontrade.local', fullName: 'Compliance', password: DEV_PASSWORD, platformRole: 'COMPLIANCE' })
+  const password = demoPasswordFor(ctx)
+  await ensureUser(ctx, { email: 'admin@amazontrade.local', fullName: 'Admin Amazon Trade', password, platformRole: 'PLATFORM_ADMIN' })
+  await ensureUser(ctx, { email: 'ops@amazontrade.local', fullName: 'Operações', password, platformRole: 'OPERATIONS' })
+  await ensureUser(ctx, { email: 'compliance@amazontrade.local', fullName: 'Compliance', password, platformRole: 'COMPLIANCE' })
 }
 
 const SANDBOX_PARTNERS: { type: PartnerType; key: string; name: string }[] = [
@@ -85,7 +99,7 @@ const SANDBOX_PARTNERS: { type: PartnerType; key: string; name: string }[] = [
 ]
 
 async function seedSandboxPartners(ctx: AppContext) {
-  if (isProd(ctx)) return
+  if (isProd(ctx) && !wantsFull()) return
   for (const p of SANDBOX_PARTNERS) {
     const [existing] = await ctx.db.select().from(partners).where(eq(partners.key, p.key)).limit(1)
     if (existing) continue
@@ -97,7 +111,7 @@ async function seedSandboxPartners(ctx: AppContext) {
 
 /** Produção: um parceiro por tipo do núcleo em modo MANUAL, para o fluxo funcionar de ponta a ponta antes das integrações reais. */
 async function seedCorePartners(ctx: AppContext) {
-  if (!isProd(ctx)) return
+  if (!isProd(ctx) || wantsFull()) return
   const email = process.env.SEED_PARTNER_EMAIL
   for (const type of CORE_PARTNER_TYPES) {
     const key = `parceiro-${type.toLowerCase().replace(/_/g, '-')}`
@@ -147,11 +161,7 @@ async function ensureDemoCompany(ctx: AppContext, a: { email: string; fullName: 
 const imageDir = () => path.resolve(import.meta.dirname, '../../../web/public/img')
 
 async function seedDemo(ctx: AppContext) {
-  if (isProd(ctx)) {
-    if (process.env.SEED_ALLOW_DEMO !== 'true') throw new Error('Dados de demonstração em produção exigem SEED_ALLOW_DEMO=true')
-    demoPassword = `${randomToken(9)}#Aa1`
-    console.log(`[seed] DEMO em produção — senha das contas demo (exportador@demo.local / importador@demo.local), exibida uma única vez: ${demoPassword}`)
-  }
+  demoPassword = demoPasswordFor(ctx)
   const exporter = await ensureDemoCompany(ctx, { email: 'exportador@demo.local', fullName: 'Marina Tavares', company: 'Castanhas do Xingu Ltda.', type: 'EXPORTER', country: 'BR', extra: { cnpj: '11222333000181' } })
   await ensureDemoCompany(ctx, { email: 'importador@demo.local', fullName: 'Lars Becker', company: 'Nordic Nuts GmbH', type: 'IMPORTER', country: 'DE', extra: { taxId: 'DE811234567' } })
 
@@ -204,8 +214,7 @@ try {
   await seedStaff(ctx)
   await seedSandboxPartners(ctx)
   await seedCorePartners(ctx)
-  const wantsDemo = process.argv.includes('--demo') || (isProd(ctx) && process.env.SEED_ALLOW_DEMO === 'true')
-  if (wantsDemo) await seedDemo(ctx)
+  if (wantsFull()) await seedDemo(ctx)
   console.log('[seed] concluído')
 } finally {
   await ctx.close()

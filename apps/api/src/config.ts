@@ -23,6 +23,8 @@ const envSchema = z.object({
   SMTP_URL: z.string().optional(),
   PRICING_DEFAULT_MODE: z.enum(['TABLE', 'PARTNER_API']).default('TABLE'),
   INTEGRATION_WORKER_ENABLED: bool.default(true),
+  /** Libera o parceiro SANDBOX (simulado) mesmo com NODE_ENV=production — só para ambientes de demonstração/teste. */
+  ALLOW_SANDBOX: bool.default(false),
   INTEGRATION_WORKER_INTERVAL_MS: z.coerce.number().int().min(100).default(3000),
   COOKIE_SECURE: bool.optional(),
   ACCESS_TOKEN_TTL_SEC: z.coerce.number().int().default(15 * 60),

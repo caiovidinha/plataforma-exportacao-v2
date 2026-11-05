@@ -73,22 +73,40 @@ docker compose -f docker-compose.prod.yml --env-file .env.production logs -f api
 
 As migrations do banco rodam sozinhas quando a API sobe. O primeiro build leva alguns minutos.
 
-## 7. Seed de produção (completo, sem clientes falsos)
+## 7. Seed
 
+O seed é **idempotente** (pode rodar a cada deploy) e tem dois perfis. Escolha pelo objetivo do ambiente:
+
+### 7.1 Seed COMPLETO — igual ao local (demonstração / teste / pré-lançamento)
+
+Cria tudo o que você vê em desenvolvimento: equipe (admin, operações, compliance), **parceiros sandbox** que respondem sozinhos, exportador e importador demo já aprovados e 3 produtos com foto, além das tarifas de amostra e da chave de preço.
+
+No `.env.production` defina:
+```
+ALLOW_SANDBOX=true
+SEED_PROFILE=full
+SEED_DEMO_PASSWORD=uma-senha-longa-sua      # mín. 12 caracteres; vale para todas as contas abaixo
+```
+e rode:
 ```bash
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build   # recarrega o ALLOW_SANDBOX
 docker compose -f docker-compose.prod.yml --env-file .env.production run --rm api node dist/db/seed.js
 ```
+Contas criadas: `admin@amazontrade.local`, `ops@amazontrade.local`, `compliance@amazontrade.local`, `exportador@demo.local`, `importador@demo.local` — todas com a `SEED_DEMO_PASSWORD` (nenhuma senha fica fixa no código em produção). Com `ALLOW_SANDBOX=true` o botão **"Simular parceiros (sandbox)"** do backoffice funciona também aí.
 
-Ele é **idempotente** (pode rodar a cada deploy) e cria:
+> Use o perfil completo num ambiente **separado do real** (ou antes do lançamento). Ele cria empresas fictícias e parceiros simulados; se depois você quiser operar de verdade, suba um banco novo com o perfil enxuto.
+
+### 7.2 Seed ENXUTO — produção real (sem clientes falsos)
+
+Sem `SEED_PROFILE`/`ALLOW_SANDBOX`. Cria:
 
 | O quê | Detalhe |
 |---|---|
 | Equipe | Administrador (`SEED_ADMIN_*`), e opcionalmente Operações e Compliance (`SEED_OPS_*`, `SEED_COMPLIANCE_*`) — e-mail já verificado |
-| Parceiros | Um por tipo do núcleo (despachante, marítimo, terrestre, câmbio, seguro) em **modo MANUAL**: as tarefas caem na fila da operação até você configurar a integração real |
-| Preços | Chave **TABELA** em todos os serviços e as tarifas: as de **`SEED_TARIFFS_FILE`** (JSON com as tarifas reais) ou, se não houver, as de **AMOSTRA** (sinalizadas na simulação) |
-| Demonstração | **Não** é criada. Só com `SEED_ALLOW_DEMO=true` (senhas aleatórias, impressas uma vez) — use para staging, não para o ambiente real |
+| Parceiros | Um por tipo do núcleo em **modo MANUAL**: as tarefas caem na fila da operação (que as conclui à mão em `/admin/shipments/:id`) até a integração real ser configurada |
+| Preços | Chave **TABELA** em todos os serviços e tarifas: as de `SEED_TARIFFS_FILE` (JSON com as reais) ou as de **AMOSTRA** (sinalizadas) |
 
-> O parceiro **sandbox** nunca existe em produção (é bloqueado no código). Para tarifas reais, monte um JSON no formato do backoffice (Tarifas → "Nova tarifa") e informe o caminho em `SEED_TARIFFS_FILE` (monte o arquivo no container com `-v $PWD/tarifas.json:/data/tarifas.json`), ou cadastre pelo próprio backoffice.
+> O sandbox é bloqueado em produção, salvo `ALLOW_SANDBOX=true`. Para tarifas reais, monte um JSON no formato do backoffice e aponte `SEED_TARIFFS_FILE` (monte o arquivo com `-v $PWD/tarifas.json:/data/tarifas.json`), ou cadastre pelo backoffice.
 
 ## 8. Primeiro acesso e ajustes
 
@@ -115,7 +133,7 @@ Ele é **idempotente** (pode rodar a cada deploy) e cria:
 - [ ] Backup do banco **e** do volume de documentos testado (restaurar de verdade uma vez)
 - [ ] Tarifas de amostra substituídas (ou aviso aceito conscientemente)
 - [ ] Política de privacidade/termos revisados pelo jurídico (a LGPD está no guia de parceiros)
-- [ ] Sem dados de demonstração em produção
+- [ ] Ambiente real **sem** `SEED_PROFILE=full` / `ALLOW_SANDBOX` (esses são só para demonstração)
 
 ## Problemas comuns
 
