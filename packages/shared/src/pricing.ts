@@ -109,6 +109,15 @@ export interface SimulationLine {
   warning?: string
 }
 
+/** Estimativa de tributação (destino) — VISÍVEL SÓ PARA O EXPORTADOR e a equipe; nunca entra nos totais do importador. */
+export interface SimulationTaxEstimate {
+  amountUsd: number
+  source: PriceSource
+  detail?: Record<string, unknown>
+  warning?: string
+  label: string
+}
+
 export interface SimulationResult {
   productId: string
   quantityKg: number
@@ -129,6 +138,8 @@ export interface SimulationResult {
   fxRateUsed: number
   transitDays: number | null
   lines: SimulationLine[]
+  /** Só exportador/equipe: removida das respostas ao importador. */
+  taxEstimate?: SimulationTaxEstimate
   validUntil: string
   disclaimer: string
 }

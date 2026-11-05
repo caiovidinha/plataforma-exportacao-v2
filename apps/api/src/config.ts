@@ -21,6 +21,10 @@ const envSchema = z.object({
   MAIL_DRIVER: z.enum(['console', 'smtp', 'memory']).default('console'),
   MAIL_FROM: z.string().default('Amazon Trade <no-reply@amazontrade.local>'),
   SMTP_URL: z.string().optional(),
+  /** Identificação da TRADE (parte do contrato). Preencha em produção. */
+  TRADE_LEGAL_NAME: z.string().default('Amazon Trade (razão social a definir)'),
+  TRADE_TAX_ID: z.string().default(''),
+  TRADE_ADDRESS: z.string().default(''),
   PRICING_DEFAULT_MODE: z.enum(['TABLE', 'PARTNER_API']).default('TABLE'),
   INTEGRATION_WORKER_ENABLED: bool.default(true),
   /** Libera o parceiro SANDBOX (simulado) mesmo com NODE_ENV=production — só para ambientes de demonstração/teste. */

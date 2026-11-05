@@ -5,7 +5,7 @@ import { companies, products, simulations } from '../../db/schema'
 import { audit } from '../../lib/audit'
 import { notFound } from '../../lib/errors'
 import type { AuthContext } from '../../plugins/auth'
-import { simulate } from '../pricing/engine'
+import { forImporter, simulate } from '../pricing/engine'
 
 type SimRow = typeof simulations.$inferSelect
 
@@ -15,7 +15,7 @@ const toDto = (s: SimRow, productName: string): SimulationDto => ({
   productName,
   createdAt: s.createdAt.toISOString(),
   expiresAt: s.expiresAt.toISOString(),
-  result: s.result,
+  result: forImporter(s.result), // importador nunca vê a estimativa de tributação
 })
 
 export async function createSimulation(ctx: AppContext, auth: AuthContext, input: SimulationInput): Promise<SimulationDto> {
@@ -63,4 +63,16 @@ export async function getSimulation(ctx: AppContext, auth: AuthContext, id: stri
     .limit(1)
   if (!row) throw notFound('simulation_not_found')
   return toDto(row.s, row.name)
+}
+
+/**
+ * Simulação COMPLETA sem persistir, para o painel do exportador (produtos próprios) e da operação (qualquer produto).
+ * Inclui a estimativa de tributação, que o importador nunca recebe.
+ */
+export async function previewSimulation(ctx: AppContext, auth: AuthContext, input: SimulationInput) {
+  const staff = ['OPERATIONS', 'PLATFORM_ADMIN'].includes(auth.user.platformRole)
+  const [row] = await ctx.db.select({ p: products }).from(products).where(eq(products.id, input.productId)).limit(1)
+  if (!row || (!staff && row.p.companyId !== auth.company?.id)) throw notFound('product_not_found')
+  const result = await simulate(ctx, input, row.p)
+  return { productId: row.p.id, productName: row.p.name, result }
 }

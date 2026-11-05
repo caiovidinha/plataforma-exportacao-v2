@@ -77,11 +77,26 @@ describe('simulação por TABELA', () => {
     expect((await sim({ ...importer, h: {} as never })).statusCode).toBe(401)
   })
 
-  it('importação sem tarifa de destino segue com aviso (linha informativa zerada)', async () => {
-    const r = (await sim(importer, { destinationPort: 'ESBCN' })).json().result
-    const ic = r.lines.find((l: { code: string }) => l.code === 'IMPORT_CHARGES')
-    expect(ic.amountUsd).toBe(0)
-    expect(ic.warning).toBeTruthy()
+  it('estimativa de tributação é só do exportador/operação (nunca do importador)', async () => {
+    const asImporter = (await sim(importer, { destinationPort: 'NLRTM', incoterm: 'CIF' })).json().result
+    expect(asImporter.taxEstimate).toBeUndefined()
+    expect(asImporter.lines.find((l: { code: string }) => l.code === 'IMPORT_CHARGES')).toBeUndefined()
+
+    const preview = async (a: Actor, over: Record<string, unknown> = {}) =>
+      t.app.inject({ method: 'POST', url: '/simulations/preview', headers: a.h, payload: { productId, quantityKg: 20000, destinationPort: 'NLRTM', incoterm: 'CIF', currency: 'USD', containerType: '40HC', ...over } })
+    const own = await preview(exporter)
+    expect(own.statusCode, own.body).toBe(200)
+    const full = own.json().result
+    expect(full.taxEstimate.amountUsd).toBeGreaterThan(0)
+    // a estimativa não entra nos totais
+    expect(full.totalLandedUsd).toBeCloseTo(asImporter.totalLandedUsd, 2)
+    // destino sem tarifa: segue com aviso
+    expect((await preview(exporter, { destinationPort: 'ESBCN' })).json().result.taxEstimate.warning).toBeTruthy()
+    // importador não usa o painel; outro exportador não enxerga produto alheio; operação enxerga
+    expect((await preview(importer)).statusCode).toBe(403)
+    const other = await createActor(t, { type: 'EXPORTER', approved: true })
+    expect((await preview(other)).statusCode).toBe(404)
+    expect((await preview(ops)).statusCode).toBe(200)
   })
 
   it('lista e recupera simulações do próprio importador', async () => {

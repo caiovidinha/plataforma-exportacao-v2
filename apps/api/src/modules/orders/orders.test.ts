@@ -175,9 +175,9 @@ describe('embarque e workflow', () => {
     const up = await t.app.inject({ method: 'POST', url: `/shipments/${sid}/documents`, headers: { ...exporter.h, ...mp.headers }, payload: mp.payload })
     expect(up.statusCode, up.body).toBe(201)
     const list = (await t.app.inject({ method: 'GET', url: `/shipments/${sid}/documents`, headers: importer.h })).json()
-    expect(list).toHaveLength(1)
-    expect(list[0].type).toBe('COMMERCIAL_INVOICE')
-    const dl = await t.app.inject({ method: 'GET', url: `/shipments/${sid}/documents/${list[0].id}/download`, headers: importer.h })
+    expect(list.map((d: { type: string }) => d.type).sort()).toEqual(['COMMERCIAL_INVOICE', 'CONTRACT']) // contrato gerado pela plataforma + invoice enviada
+    const inv = list.find((d: { type: string }) => d.type === 'COMMERCIAL_INVOICE')
+    const dl = await t.app.inject({ method: 'GET', url: `/shipments/${sid}/documents/${inv.id}/download`, headers: importer.h })
     expect(dl.statusCode).toBe(200)
     expect(dl.rawPayload.subarray(0, 5).toString()).toBe('%PDF-')
     const bad = multipartBody({ type: 'COMMERCIAL_INVOICE' }, { name: 'x.pdf', buffer: Buffer.from('not a pdf') })
@@ -190,5 +190,32 @@ describe('embarque e workflow', () => {
     await t.app.inject({ method: 'POST', url: `/notifications/${res.items[0].id}/read`, headers: importer.h })
     await t.app.inject({ method: 'POST', url: '/notifications/read-all', headers: importer.h })
     expect((await t.app.inject({ method: 'GET', url: '/notifications', headers: importer.h })).json().unread).toBe(0)
+  })
+})
+
+describe('contrato entre importador, Trade e exportador', () => {
+  it('minuta antes do aceite, contrato assinado nos documentos do embarque após a confirmação', async () => {
+    const o = await order()
+    const draft = await t.app.inject({ method: 'GET', url: `/orders/${o.id}/contract`, headers: importer.h })
+    expect(draft.statusCode, draft.body).toBe(200)
+    expect(draft.headers['content-type']).toBe('application/pdf')
+    expect(draft.rawPayload.subarray(0, 5).toString()).toBe('%PDF-')
+    // terceiros não acessam
+    const outsider = await createActor(t, { type: 'IMPORTER', approved: true })
+    expect((await t.app.inject({ method: 'GET', url: `/orders/${o.id}/contract`, headers: outsider.h })).statusCode).toBe(404)
+
+    const sid = (await decide(o.id, 'ACCEPT')).json().shipmentId as string
+    const docs = (await t.app.inject({ method: 'GET', url: `/shipments/${sid}/documents`, headers: importer.h })).json()
+    const contract = docs.find((d: { type: string }) => d.type === 'CONTRACT')
+    expect(contract).toBeTruthy()
+    expect(contract.source).toBe('PLATFORM')
+    expect(contract.fileName).toContain(o.number)
+    // importador e exportador baixam o mesmo arquivo
+    for (const a of [importer, exporter]) {
+      const dl = await t.app.inject({ method: 'GET', url: `/shipments/${sid}/documents/${contract.id}/download`, headers: a.h })
+      expect(dl.statusCode).toBe(200)
+      expect(dl.rawPayload.subarray(0, 5).toString()).toBe('%PDF-')
+      expect(dl.rawPayload.length).toBeGreaterThan(3000)
+    }
   })
 })

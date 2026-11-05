@@ -7,6 +7,7 @@ import {
   type SimulationInput,
   type SimulationLine,
   type SimulationResult,
+  type SimulationTaxEstimate,
 } from '@amazon-trade/shared'
 import type { AppContext } from '../../context'
 import { AppError, badRequest, unprocessable } from '../../lib/errors'
@@ -108,8 +109,10 @@ export async function simulate(ctx: AppContext, input: SimulationInput, product:
     L('INSURANCE', 'INSURANCE', 'Seguro da mercadoria', insurance, rules.insuranceIncludedInPrice),
     L('FX', 'FX', 'Custo de câmbio', fx, false),
   ]
-  if (importCharges) lines.push(L('IMPORT_CHARGES', 'IMPORT_CHARGES', 'Estimativa de tributos de importação (informativa)', importCharges, false))
-  else lines.push({ code: 'IMPORT_CHARGES', service: 'IMPORT_CHARGES', label: 'Estimativa de tributos de importação (informativa)', amountUsd: 0, source: 'SYSTEM', includedInInvoice: false, warning: 'Sem tarifa cadastrada para o país de destino' })
+  // a estimativa de tributação NÃO compõe linhas/totais: é informação só do exportador
+  const taxEstimate: SimulationTaxEstimate = importCharges
+    ? { label: 'Estimativa de tributação (destino)', amountUsd: importCharges.amountUsd, source: importCharges.source, detail: importCharges.detail, ...(importCharges.warning ? { warning: importCharges.warning } : {}) }
+    : { label: 'Estimativa de tributação (destino)', amountUsd: 0, source: 'SYSTEM', warning: 'Sem tarifa cadastrada para o país de destino' }
   if (platformFee) lines.push(L('PLATFORM_FEE', 'PLATFORM_FEE', 'Taxa de serviço Amazon Trade', platformFee, false))
 
   const extraCosts = round2(lines.filter((l) => !l.includedInInvoice && l.service !== 'PRODUCT').reduce((s, l) => s + l.amountUsd, 0))
@@ -132,9 +135,17 @@ export async function simulate(ctx: AppContext, input: SimulationInput, product:
     fxRateUsed: rate,
     transitDays: freight.transitDays ?? null,
     lines,
+    taxEstimate,
     validUntil: new Date(ctx.now().getTime() + SIMULATION_TTL_HOURS * 3600_000).toISOString(),
     disclaimer: 'Estimativa sujeita a confirmação das tarifas e da cotação de câmbio no fechamento. Tributos de destino são apenas indicativos.',
   }
+}
+
+/** Remove o que o importador não pode ver (estimativa de tributação e a linha legada IMPORT_CHARGES). */
+export function forImporter(result: SimulationResult): SimulationResult {
+  const { taxEstimate: _t, ...rest } = result
+  void _t
+  return { ...rest, lines: rest.lines.filter((l) => l.code !== 'IMPORT_CHARGES') }
 }
 
 /** Unidades da moeda por 1 USD (indicativo). */
