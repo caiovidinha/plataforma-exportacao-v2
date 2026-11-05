@@ -1,5 +1,5 @@
 'use client'
-import { Activity, Bell, Building2, Database, GaugeCircle, Handshake, ListChecks, Scale, ShieldCheck, ShoppingBag, Ship, Tags, Users } from 'lucide-react'
+import { Activity, Bell, Building2, Calculator, UserPlus, Database, GaugeCircle, Handshake, ListChecks, Scale, ShieldCheck, ShoppingBag, Ship, Tags, Users } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
 import { SidebarShell, type NavItem } from '@/components/layout/SidebarShell'
 import { useGuard } from '@/lib/session'
@@ -12,10 +12,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     const compliance = role === 'COMPLIANCE' || role === 'PLATFORM_ADMIN'
     return [
       { href: '/admin', label: 'nav.overview', icon: GaugeCircle, exact: true },
-      ...(compliance || ops ? [{ href: '/admin/compliance', label: 'nav.compliance' as const, icon: ShieldCheck }, { href: '/admin/companies', label: 'nav.companies' as const, icon: Building2 }] : []),
+      ...(compliance || ops ? [{ href: '/admin/compliance', label: 'nav.compliance' as const, icon: ShieldCheck }, { href: '/admin/companies', label: 'nav.companies' as const, icon: Building2 }, { href: '/admin/importers', label: 'nav.importers' as const, icon: UserPlus }] : []),
       ...(ops
         ? [
             { href: '/admin/orders', label: 'nav.orders' as const, icon: ShoppingBag },
+            { href: '/admin/simulator', label: 'nav.simulator' as const, icon: Calculator },
             { href: '/admin/shipments', label: 'nav.shipments' as const, icon: Ship },
             { href: '/admin/partners', label: 'nav.partners' as const, icon: Handshake },
             { href: '/admin/jobs', label: 'nav.jobs' as const, icon: ListChecks },

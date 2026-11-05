@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { getStageDef, MAIN_FLOW, SHIPMENT_DOCUMENT_TYPES, STAGE_DEFS, type ShipmentDocumentDto, type ShipmentDto, type ShipmentEventDto, type ShipmentStage, type TaskStatus } from '@amazon-trade/shared'
+import { InvoicesPanel } from '@/components/invoices/InvoicesPanel'
 import { Select, Textarea } from '@/components/ui/form'
 import { Modal } from '@/components/ui/overlay'
 import { Alert, Badge, Button, Dl, PageHeader, PageLoader, Section, StatusBadge } from '@/components/ui/primitives'
@@ -255,7 +256,7 @@ function AdminTools({ shipment }: { shipment: ShipmentDto }) {
   )
 }
 
-export function ShipmentDetail({ id, viewer, backHref }: { id: string; viewer: ShipmentViewer; backHref: string }) {
+export function ShipmentDetail({ id, viewer, backHref, embedded }: { id: string; viewer: ShipmentViewer; backHref: string; embedded?: boolean }) {
   const t = useT()
   const locale = useIntlLocale()
   const { data: shipment, isLoading, isError } = useGet<ShipmentDto>(`/shipments/${id}`, { refetchInterval: 20_000 })
@@ -264,6 +265,7 @@ export function ShipmentDetail({ id, viewer, backHref }: { id: string; viewer: S
   const orderHref = viewer === 'exporter' ? `/exporter/orders/${shipment.orderId}` : viewer === 'importer' ? `/store/orders/${shipment.orderId}` : `/admin/orders`
   return (
     <div className="space-y-6">
+      {!embedded && (
       <PageHeader
         title={
           <span className="flex flex-wrap items-center gap-3">
@@ -278,11 +280,13 @@ export function ShipmentDetail({ id, viewer, backHref }: { id: string; viewer: S
           </>
         }
       />
+      )}
       <StageStepper shipment={shipment} />
       {viewer === 'admin' && <AdminTools shipment={shipment} />}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-6">
           <Tasks shipment={shipment} viewer={viewer} />
+          <InvoicesPanel shipmentId={shipment.id} canEdit={viewer !== 'importer'} />
           <Documents shipmentId={shipment.id} viewer={viewer} />
         </div>
         <div className="space-y-6">

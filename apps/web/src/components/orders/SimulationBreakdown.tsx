@@ -79,6 +79,16 @@ export function SimulationBreakdown({ result, compact, narrow }: { result: Simul
           </tfoot>
         </table>
       </div>
+      {result.taxEstimate && (
+        <div className="border border-dashed border-amber-300 bg-amber-50/60 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-amber-900">{t('sim.tax.title')}</p>
+            <p className="text-base font-semibold tabular-nums text-amber-900">{usd(result.taxEstimate.amountUsd)}</p>
+          </div>
+          {result.taxEstimate.warning && <p className="mt-1 text-xs text-amber-800">{result.taxEstimate.warning}</p>}
+          <p className="mt-1.5 text-xs text-amber-800/80">{t('sim.tax.exporterOnly')}</p>
+        </div>
+      )}
       {!compact && (
         <div className="space-y-2 text-xs text-ink-500">
           <p>

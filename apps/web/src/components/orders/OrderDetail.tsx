@@ -1,25 +1,29 @@
 'use client'
-import { Check, FileSignature, X } from 'lucide-react'
+import { Check, FileDown, FileSignature, X } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import type { OrderDto } from '@amazon-trade/shared'
-import type { ShipmentViewer } from '@/components/shipments/ShipmentDetail'
+import { InvoicesPanel } from '@/components/invoices/InvoicesPanel'
+import { ShipmentDetail, type ShipmentViewer } from '@/components/shipments/ShipmentDetail'
 import { ConfirmDialog } from '@/components/ui/overlay'
-import { Alert, Button, Dl, PageHeader, PageLoader, Section, StatusBadge } from '@/components/ui/primitives'
-import { api } from '@/lib/api'
+import { Alert, Button, Dl, PageHeader, PageLoader, Section, StatusBadge, Tabs } from '@/components/ui/primitives'
+import { api, openFile } from '@/lib/api'
 import { fmtDate, fmtKg, portName } from '@/lib/format'
 import { useIntlLocale, useT } from '@/lib/i18n'
 import { useGet, useSend } from '@/lib/query'
 import { SimulationBreakdown } from './SimulationBreakdown'
 
 type OrderFull = OrderDto & { contract: { termsHash: string; importerAcceptedAt: string | null; exporterAcceptedAt: string | null } | null }
+type Tab = 'summary' | 'simulation' | 'invoices' | 'progress'
 
+/** Painel do pedido: resumo e contrato, simulação completa, notas fiscais e evolução do embarque. */
 export function OrderDetail({ id, viewer }: { id: string; viewer: ShipmentViewer }) {
   const t = useT()
   const locale = useIntlLocale()
   const { data: order, isLoading } = useGet<OrderFull>(`/orders/${id}`)
   const [dialog, setDialog] = useState<'ACCEPT' | 'REJECT' | 'CANCEL' | null>(null)
+  const [tab, setTab] = useState<Tab>('summary')
   const done = () => setDialog(null)
   const invalidate = ['/orders', '/shipments', '/dashboard', '/notifications']
   const decide = useSend((v: { decision: 'ACCEPT' | 'REJECT'; reason?: string }) => api(`/orders/${id}/decision`, { method: 'POST', body: v }), {
@@ -35,6 +39,7 @@ export function OrderDetail({ id, viewer }: { id: string; viewer: ShipmentViewer
   const backHref = viewer === 'exporter' ? '/exporter/orders' : viewer === 'importer' ? '/store/orders' : '/admin/orders'
   const shipmentHref = order.shipmentId ? (viewer === 'exporter' ? `/exporter/shipments/${order.shipmentId}` : viewer === 'importer' ? `/store/shipments/${order.shipmentId}` : `/admin/shipments/${order.shipmentId}`) : null
   const pending = order.status === 'AWAITING_CONFIRMATION'
+  const noShipment = <Alert tone="info">{t('orderPanel.notConfirmed')}</Alert>
 
   return (
     <div className="space-y-6">
@@ -48,6 +53,7 @@ export function OrderDetail({ id, viewer }: { id: string; viewer: ShipmentViewer
         actions={
           <>
             <Link href={backHref} className="btn-ghost">← {t('common.back')}</Link>
+            <Button variant="secondary" onClick={() => openFile(`/orders/${id}/contract`)}><FileDown className="h-4 w-4" /> {t('orders.contract.download')}</Button>
             {shipmentHref && <Link href={shipmentHref} className="btn-primary">{t('orders.viewShipment')}</Link>}
             {pending && viewer === 'exporter' && (
               <>
@@ -64,11 +70,19 @@ export function OrderDetail({ id, viewer }: { id: string; viewer: ShipmentViewer
       {pending && viewer === 'importer' && <Alert tone="info">{t('orders.awaitingExporter')}</Alert>}
       {order.status === 'REJECTED' && <Alert tone="error" title={t('orders.rejectedTitle')}>{order.decisionReason}</Alert>}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Section title={t('orders.costBreakdown')}>
-          <SimulationBreakdown result={order.result} />
-        </Section>
-        <div className="space-y-6">
+      <Tabs
+        value={tab}
+        onChange={setTab}
+        items={[
+          { value: 'summary', label: t('orderPanel.tab.summary') },
+          { value: 'simulation', label: t('orderPanel.tab.simulation') },
+          { value: 'invoices', label: t('orderPanel.tab.invoices') },
+          { value: 'progress', label: t('orderPanel.tab.progress') },
+        ]}
+      />
+
+      {tab === 'summary' && (
+        <div className="grid gap-6 xl:grid-cols-2">
           <Section title={t('orders.details')}>
             <Dl
               items={[
@@ -89,11 +103,22 @@ export function OrderDetail({ id, viewer }: { id: string; viewer: ShipmentViewer
                 <li className="flex items-center gap-2"><FileSignature className="h-4 w-4 text-brand-600" /> {t('orders.contract.importer')}: {fmtDate(order.contract.importerAcceptedAt, locale, true)}</li>
                 <li className="flex items-center gap-2"><FileSignature className="h-4 w-4 text-brand-600" /> {t('orders.contract.exporter')}: {order.contract.exporterAcceptedAt ? fmtDate(order.contract.exporterAcceptedAt, locale, true) : t('orders.contract.pending')}</li>
               </ul>
+              <p className="mt-3 text-xs text-ink-500">{t('orders.contract.where')}</p>
               <p className="mt-3 break-all font-mono text-[11px] text-ink-400">SHA-256 {order.contract.termsHash}</p>
             </Section>
           )}
         </div>
-      </div>
+      )}
+
+      {tab === 'simulation' && (
+        <Section title={t('orders.costBreakdown')}>
+          <SimulationBreakdown result={order.result} />
+        </Section>
+      )}
+
+      {tab === 'invoices' && (order.shipmentId ? <InvoicesPanel shipmentId={order.shipmentId} canEdit={viewer !== 'importer'} /> : noShipment)}
+
+      {tab === 'progress' && (order.shipmentId ? <ShipmentDetail id={order.shipmentId} viewer={viewer} backHref={backHref} embedded /> : noShipment)}
 
       <ConfirmDialog open={dialog === 'ACCEPT'} onClose={done} loading={decide.isPending} title={t('orders.accept.title')} description={t('orders.accept.text')} confirmLabel={t('orders.accept')} onConfirm={() => decide.mutate({ decision: 'ACCEPT' })} />
       <ConfirmDialog open={dialog === 'REJECT'} onClose={done} loading={decide.isPending} danger title={t('orders.reject.title')} confirmLabel={t('orders.reject')} reason={{ label: t('orders.reject.reason'), required: true }} onConfirm={(reason) => decide.mutate({ decision: 'REJECT', reason })} />
