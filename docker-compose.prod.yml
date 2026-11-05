@@ -4,6 +4,8 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    # afinado para VM de 1 GB de RAM
+    command: ['postgres', '-c', 'shared_buffers=64MB', '-c', 'max_connections=40', '-c', 'work_mem=4MB', '-c', 'effective_cache_size=256MB']
     environment:
       POSTGRES_USER: amazon
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}

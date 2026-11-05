@@ -38,6 +38,15 @@ curl -fsSL https://get.docker.com | sudo sh
 sudo usermod -aG docker ubuntu && newgrp docker
 ```
 
+### 2.1 Se a VM for a "Micro" (AMD, 1 GB de RAM) — faça isto ANTES de qualquer build
+
+```bash
+sudo fallocate -l 3G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+free -h     # deve mostrar ~3 GB de Swap
+```
+Rodando, o conjunto (Postgres + API + Next + Caddy) usa ~500 MB; o que pesa é o **build** (Next + TypeScript). Por isso, no passo 6 construa as imagens **uma de cada vez** (indicado lá). Leva mais tempo (10–20 min no primeiro build), mas funciona. Se ainda assim o build for morto por falta de memória, a saída é construir as imagens fora da VM (GitHub Actions grátis → GitHub Container Registry) e só baixá-las na VM — me peça que eu monto o workflow.
+
 ## 3. Domínio gratuito
 
 1. Em duckdns.org crie um subdomínio (ex.: `amazontrade`) apontando para o **IP da VM**.
@@ -66,7 +75,10 @@ Preencha, no mínimo:
 ## 6. Subir tudo
 
 ```bash
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# VM Micro (1 GB): construa uma imagem por vez para não estourar a memória
+docker compose -f docker-compose.prod.yml --env-file .env.production build api
+docker compose -f docker-compose.prod.yml --env-file .env.production build web
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d
 docker compose -f docker-compose.prod.yml --env-file .env.production ps       # tudo "healthy/running"
 docker compose -f docker-compose.prod.yml --env-file .env.production logs -f api
 ```
