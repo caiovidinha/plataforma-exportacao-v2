@@ -243,3 +243,12 @@ export const invoiceInputSchema = z
     }
   })
 export type InvoiceInput = z.infer<typeof invoiceInputSchema>
+
+/** Emissão de NF-e pela plataforma a partir do pedido (provisória até haver conexão com a SEFAZ). */
+export const issueInvoiceSchema = z.object({
+  issueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  /** CFOP da operação: 7101 (produção do estabelecimento) ou 7102 (mercadoria adquirida de terceiros). */
+  cfop: z.enum(['7101', '7102']).default('7101'),
+  notes: z.string().trim().max(500).optional(),
+})
+export type IssueInvoiceInput = z.infer<typeof issueInvoiceSchema>

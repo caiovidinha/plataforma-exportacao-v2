@@ -6,7 +6,7 @@ import { CURRENCIES, INVOICE_KINDS, invoiceInputSchema, type InvoiceDto, type In
 import { Field, Input, NumberInput, Select, Textarea } from '@/components/ui/form'
 import { ConfirmDialog, Modal } from '@/components/ui/overlay'
 import { Alert, Badge, Button, Section } from '@/components/ui/primitives'
-import { api, ApiError } from '@/lib/api'
+import { api, ApiError, openFile } from '@/lib/api'
 import { fmtDate, fmtMoney } from '@/lib/format'
 import { useEnumLabel, useIntlLocale, useT } from '@/lib/i18n'
 import { useGet, useSend } from '@/lib/query'
@@ -39,11 +39,28 @@ export function InvoicesPanel({ shipmentId, canEdit }: { shipmentId: string; can
   )
   const cancel = useSend((id: string) => api(`/shipments/${shipmentId}/invoices/${id}`, { method: 'DELETE' }), { invalidate: inv, onSuccess: () => setRemoving(null) })
 
+  const { data: fiscal } = useGet<{ willIssue: 'PROVISIONAL' | 'SEFAZ' | 'UNAVAILABLE'; sefazAvailable: boolean }>('/fiscal/status', { enabled: canEdit })
+  const [issueOpen, setIssueOpen] = useState(false)
+  const [cfop, setCfop] = useState<'7101' | '7102'>('7101')
+  const [issueError, setIssueError] = useState<string | null>(null)
+  const issue = useSend(() => api(`/shipments/${shipmentId}/invoices/issue`, { method: 'POST', body: { cfop } }), {
+    invalidate: [...inv, `/shipments/${shipmentId}/documents`],
+    silent: true,
+    onSuccess: () => { toast.success(t('invoices.issued')); setIssueOpen(false); setIssueError(null) },
+  })
+  const transmit = useSend((id: string) => api(`/shipments/${shipmentId}/invoices/${id}/transmit`, { method: 'POST' }), { invalidate: [...inv, `/shipments/${shipmentId}/documents`], onSuccess: () => toast.success(t('invoices.transmitted')) })
+  const hasPlatformNfe = !!data?.some((i) => i.origin === 'PLATFORM' && i.status === 'ACTIVE' && i.fiscalStatus !== 'REJECTED')
+
   return (
     <Section
       title={t('invoices.title')}
       description={t('invoices.subtitle')}
-      actions={canEdit && <Button size="sm" variant="secondary" onClick={() => setOpen(true)}><Plus className="h-3.5 w-3.5" /> {t('invoices.add')}</Button>}
+      actions={canEdit && (
+        <div className="flex gap-2">
+          {!hasPlatformNfe && <Button size="sm" onClick={() => { setIssueError(null); setIssueOpen(true) }}>{t('invoices.issue')}</Button>}
+          <Button size="sm" variant="secondary" onClick={() => setOpen(true)}><Plus className="h-3.5 w-3.5" /> {t('invoices.add')}</Button>
+        </div>
+      )}
     >
       {!data?.length ? (
         <p className="text-sm text-ink-500">{t('invoices.empty')}</p>
@@ -56,10 +73,21 @@ export function InvoicesPanel({ shipmentId, canEdit }: { shipmentId: string; can
                   {enumLabel('invoiceKind', i.kind)} {i.number}{i.series ? `/${i.series}` : ''} {i.status === 'CANCELLED' && <Badge tone="red">{t('invoices.cancelled')}</Badge>}
                 </p>
                 <p className="text-xs text-ink-500">{fmtDate(i.issueDate, locale)}{i.notes && ` · ${i.notes}`}</p>
+                {i.fiscalStatus && (
+                  <p className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <Badge tone={i.fiscalStatus === 'AUTHORIZED' ? 'green' : i.fiscalStatus === 'REJECTED' ? 'red' : 'amber'}>{t(`invoices.fiscal.${i.fiscalStatus}` as never)}</Badge>
+                    {i.protocol && <span className="text-[11px] text-ink-500">{t('invoices.protocol')}: {i.protocol}</span>}
+                  </p>
+                )}
+                {i.fiscalMessage && i.fiscalStatus !== 'AUTHORIZED' && <p className="mt-0.5 text-[11px] text-ink-500">{i.fiscalMessage}</p>}
                 {i.accessKey && <p className="mt-0.5 break-all font-mono text-[11px] text-ink-400">{i.accessKey}</p>}
               </div>
               <span className="text-sm font-medium tabular-nums text-ink-900">{fmtMoney(i.amount, i.currency, locale)}</span>
-              {canEdit && i.status === 'ACTIVE' && (
+              {i.documentId && <Button size="sm" variant="ghost" onClick={() => openFile(`/shipments/${shipmentId}/documents/${i.documentId}/download`, `nfe-${i.number}.pdf`)}>{t('invoices.pdf')}</Button>}
+              {canEdit && i.status === 'ACTIVE' && i.origin === 'PLATFORM' && i.fiscalStatus === 'PROVISIONAL' && fiscal?.sefazAvailable && (
+                <Button size="sm" variant="secondary" loading={transmit.isPending && transmit.variables === i.id} onClick={() => transmit.mutate(i.id)}>{t('invoices.transmit')}</Button>
+              )}
+              {canEdit && i.status === 'ACTIVE' && i.fiscalStatus !== 'AUTHORIZED' && (
                 <button type="button" className="rounded p-1.5 text-red-500 hover:bg-red-50" aria-label={t('invoices.cancel')} onClick={() => setRemoving(i)}><Trash2 className="h-4 w-4" /></button>
               )}
             </li>
@@ -80,6 +108,21 @@ export function InvoicesPanel({ shipmentId, canEdit }: { shipmentId: string; can
           <Field label={t('invoices.currency')}><Select value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value as typeof form.currency })} options={CURRENCIES.map((c) => ({ value: c, label: c }))} /></Field>
           <Field label={t('invoices.notes')} className="sm:col-span-3"><Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field>
           {error && <div className="sm:col-span-3"><Alert tone="error">{error}</Alert></div>}
+        </div>
+      </Modal>
+      <Modal
+        open={issueOpen}
+        onClose={() => setIssueOpen(false)}
+        title={t('invoices.issue.title')}
+        footer={<><Button variant="secondary" onClick={() => setIssueOpen(false)}>{t('common.cancel')}</Button><Button loading={issue.isPending} disabled={fiscal?.willIssue === 'UNAVAILABLE'} onClick={() => { setIssueError(null); issue.mutate(undefined, { onError: (e) => setIssueError(e.message) }) }}>{t('invoices.issue')}</Button></>}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-ink-600">{t('invoices.issue.help')}</p>
+          <Field label={t('invoices.cfop')}><Select value={cfop} onChange={(e) => setCfop(e.target.value as '7101' | '7102')} options={(['7101', '7102'] as const).map((c) => ({ value: c, label: t(`invoices.cfop.${c}` as never) }))} /></Field>
+          <Alert tone={fiscal?.willIssue === 'UNAVAILABLE' ? 'error' : fiscal?.willIssue === 'SEFAZ' ? 'info' : 'warn'}>
+            {fiscal?.willIssue === 'UNAVAILABLE' ? t('invoices.issue.unavailable') : fiscal?.willIssue === 'SEFAZ' ? t('invoices.issue.sefazNotice') : t('invoices.issue.provisionalNotice')}
+          </Alert>
+          {issueError && <Alert tone="error">{issueError}</Alert>}
         </div>
       </Modal>
       <ConfirmDialog open={!!removing} onClose={() => setRemoving(null)} danger loading={cancel.isPending} title={t('invoices.cancel.title')} description={removing ? `${removing.number}` : undefined} confirmLabel={t('invoices.cancel')} onConfirm={() => removing && cancel.mutate(removing.id)} />

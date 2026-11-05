@@ -376,6 +376,13 @@ export const invoices = pgTable(
     currency: text('currency').$type<Currency>().notNull(),
     notes: text('notes'),
     status: text('status').$type<'ACTIVE' | 'CANCELLED'>().notNull().default('ACTIVE'),
+    origin: text('origin').$type<'REGISTERED' | 'PLATFORM'>().notNull().default('REGISTERED'),
+    fiscalStatus: text('fiscal_status').$type<'PROVISIONAL' | 'AUTHORIZED' | 'REJECTED'>(),
+    protocol: text('protocol'),
+    fiscalMessage: text('fiscal_message'),
+    /** Dados fiscais usados na emissão (emitente, destinatário, itens, CFOP) — base para transmitir à SEFAZ depois. */
+    fiscalData: jsonb('fiscal_data').$type<Record<string, unknown>>(),
+    documentId: uuid('document_id'),
     createdBy: uuid('created_by').notNull(),
     createdAt: createdAt(),
   },

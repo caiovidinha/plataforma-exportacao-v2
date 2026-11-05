@@ -12,4 +12,6 @@ export interface AppContext {
   storage: StorageAdapter
   adapters: AdapterRegistry
   now: () => Date
+  /** Provedor SEFAZ (padrão: `SefazFiscalProvider`, ainda não implementado). Injetável em testes. */
+  fiscalSefaz?: import('./modules/fiscal/types').FiscalProvider
 }

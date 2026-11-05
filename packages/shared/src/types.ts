@@ -326,5 +326,13 @@ export interface InvoiceDto {
   currency: Currency
   notes: string | null
   status: 'ACTIVE' | 'CANCELLED'
+  /** REGISTERED = cadastrada manualmente (já emitida fora); PLATFORM = emitida pela plataforma. */
+  origin: 'REGISTERED' | 'PLATFORM'
+  /** Só para notas da plataforma: PROVISIONAL (sem valor fiscal) → AUTHORIZED (SEFAZ) ou REJECTED. */
+  fiscalStatus: 'PROVISIONAL' | 'AUTHORIZED' | 'REJECTED' | null
+  protocol: string | null
+  fiscalMessage: string | null
+  /** Documento (PDF) do embarque com a DANFE / DANFE provisória. */
+  documentId: string | null
   createdAt: string
 }

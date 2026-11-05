@@ -25,6 +25,15 @@ const envSchema = z.object({
   TRADE_LEGAL_NAME: z.string().default('Amazon Trade (razão social a definir)'),
   TRADE_TAX_ID: z.string().default(''),
   TRADE_ADDRESS: z.string().default(''),
+  /**
+   * Emissão de NF-e: PROVISIONAL (sem valor fiscal), SEFAZ (exige conexão configurada) ou AUTO
+   * (SEFAZ se configurada; senão provisória).
+   */
+  FISCAL_MODE: z.enum(['AUTO', 'PROVISIONAL', 'SEFAZ']).default('AUTO'),
+  FISCAL_ENVIRONMENT: z.enum(['HOMOLOGACAO', 'PRODUCAO']).default('HOMOLOGACAO'),
+  /** Certificado digital A1 (.pfx) do emitente e senha — necessários para assinar o XML na SEFAZ. */
+  FISCAL_CERT_PATH: z.string().optional(),
+  FISCAL_CERT_PASSWORD: z.string().optional(),
   PRICING_DEFAULT_MODE: z.enum(['TABLE', 'PARTNER_API']).default('TABLE'),
   INTEGRATION_WORKER_ENABLED: bool.default(true),
   /** Libera o parceiro SANDBOX (simulado) mesmo com NODE_ENV=production — só para ambientes de demonstração/teste. */

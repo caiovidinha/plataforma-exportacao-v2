@@ -83,6 +83,82 @@ describe('cadastro de notas do embarque', () => {
   })
 })
 
+describe('emissão de NF-e pela plataforma', () => {
+  let sid: string
+  let invoiceId: string
+  const url = (p = '') => `/shipments/${sid}/invoices${p}`
+  const task = async () => (await t.app.inject({ method: 'GET', url: `/shipments/${sid}`, headers: ops.h })).json().tasks.find((x: { key: string }) => x.key === 'INVOICE_ISSUED')
+
+  beforeAll(async () => {
+    const productId = (await createPublishedProduct(t, exporter)).id
+    sid = (await createConfirmedShipment(t, { exporter, importer, productId })).shipmentId
+  })
+
+  it('sem SEFAZ gera NF-e PROVISÓRIA: sem chave, com PDF nos documentos e sem concluir a tarefa fiscal', async () => {
+    const st = (await t.app.inject({ method: 'GET', url: '/fiscal/status', headers: exporter.h })).json()
+    expect(st).toMatchObject({ sefazAvailable: false, willIssue: 'PROVISIONAL' })
+
+    expect((await t.app.inject({ method: 'POST', url: url('/issue'), headers: importer.h, payload: {} })).statusCode).toBe(403)
+    const res = await t.app.inject({ method: 'POST', url: url('/issue'), headers: exporter.h, payload: { cfop: '7101' } })
+    expect(res.statusCode, res.body).toBe(201)
+    const inv = res.json()
+    expect(inv).toMatchObject({ kind: 'NF_E', origin: 'PLATFORM', fiscalStatus: 'PROVISIONAL', accessKey: null, protocol: null, currency: 'USD' })
+    expect(inv.number).toMatch(/^NFP-\d{4}-\d{6}$/)
+    expect(inv.documentId).toBeTruthy()
+    invoiceId = inv.id
+
+    const docs = (await t.app.inject({ method: 'GET', url: `/shipments/${sid}/documents`, headers: importer.h })).json()
+    const doc = docs.find((d: { id: string }) => d.id === inv.documentId)
+    expect(doc).toMatchObject({ type: 'NF_E', mimeType: 'application/pdf' })
+    expect(doc.note).toContain('PROVISÓRIA')
+    expect((await task()).status).not.toBe('DONE')
+
+    // uma só NF-e ativa por embarque
+    expect((await t.app.inject({ method: 'POST', url: url('/issue'), headers: exporter.h, payload: {} })).json().error.code).toBe('nfe_already_issued')
+  })
+
+  it('transmitir à SEFAZ indisponível retorna 503 e mantém a nota provisória', async () => {
+    const res = await t.app.inject({ method: 'POST', url: url(`/${invoiceId}/transmit`), headers: exporter.h })
+    expect(res.statusCode).toBe(503)
+    expect(res.json().error.code).toBe('sefaz_unavailable')
+    const list = (await t.app.inject({ method: 'GET', url: url(), headers: exporter.h })).json()
+    expect(list.find((i: { id: string }) => i.id === invoiceId).fiscalStatus).toBe('PROVISIONAL')
+  })
+
+  it('com a SEFAZ disponível a nota provisória é autorizada: chave, protocolo, DANFE e tarefa concluída', async () => {
+    const key = nfeKey(77)
+    t.ctx.fiscalSefaz = {
+      name: 'SEFAZ',
+      status: () => ({ available: true }),
+      issue: async () => ({ status: 'AUTHORIZED', number: '5001', series: '1', accessKey: key, protocol: '135260000000001' }),
+    }
+    try {
+      const res = await t.app.inject({ method: 'POST', url: url(`/${invoiceId}/transmit`), headers: exporter.h })
+      expect(res.statusCode, res.body).toBe(200)
+      expect(res.json()).toMatchObject({ fiscalStatus: 'AUTHORIZED', accessKey: key, protocol: '135260000000001', number: '5001' })
+      expect((await task()).status).toBe('DONE')
+      // autorizada não pode ser cancelada localmente nem retransmitida
+      expect((await t.app.inject({ method: 'DELETE', url: url(`/${invoiceId}`), headers: exporter.h })).json().error.code).toBe('nfe_cancel_requires_sefaz')
+      expect((await t.app.inject({ method: 'POST', url: url(`/${invoiceId}/transmit`), headers: exporter.h })).statusCode).toBe(409)
+    } finally {
+      delete t.ctx.fiscalSefaz
+    }
+  })
+
+  it('FISCAL_MODE=SEFAZ sem conexão recusa emitir (não cai para provisória)', async () => {
+    const productId = (await createPublishedProduct(t, exporter)).id
+    const other = (await createConfirmedShipment(t, { exporter, importer, productId })).shipmentId
+    const prev = t.ctx.config.FISCAL_MODE
+    t.ctx.config.FISCAL_MODE = 'SEFAZ'
+    try {
+      const res = await t.app.inject({ method: 'POST', url: `/shipments/${other}/invoices/issue`, headers: exporter.h, payload: {} })
+      expect(res.statusCode).toBe(503)
+    } finally {
+      t.ctx.config.FISCAL_MODE = prev
+    }
+  })
+})
+
 describe('pré-cadastro de importadores', () => {
   const payload = { companyName: 'Hamburg Nuts GmbH', country: 'DE', taxId: 'DE999888777', contactName: 'Anna Schmidt', email: 'anna@hamburgnuts.example', locale: 'en' }
 
