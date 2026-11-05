@@ -68,13 +68,7 @@ export default function Landing() {
             <Link href="/" aria-label="Amazon Trade">
               <Logo tone="light" className="h-7 sm:h-[2.35cqw]" />
             </Link>
-            <nav className="hidden items-center gap-[4.2cqw] font-display text-[1.05cqw] sm:flex">
-              <a href="#como-funciona" className="hover:text-[#a9d43f]">{t('landing.nav.how')}</a>
-              <a href="#para-quem" className="hover:text-[#a9d43f]">{t('landing.nav.who')}</a>
-              <a href="#parceiros" className="hover:text-[#a9d43f]">{t('landing.nav.partners')}</a>
-              <a href="#processo" className="hover:text-[#a9d43f]">{t('landing.nav.process')}</a>
-            </nav>
-            <div className="flex items-center gap-3 sm:gap-[1.1cqw]">
+                        <div className="flex items-center gap-3 sm:gap-[1.1cqw]">
               <FlagSwitch />
               <Link href="/login" className={`inline-flex items-center gap-2 rounded-full ${LIME} px-4 py-1.5 font-display text-xs font-medium text-brand-950 transition-colors hover:bg-[#bde253] sm:gap-[0.5cqw] sm:px-[1.5cqw] sm:py-[0.6cqw] sm:text-[1cqw]`}>
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-950 sm:h-[0.45cqw] sm:w-[0.45cqw]" /> {t('landing.login')}
