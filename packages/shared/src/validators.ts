@@ -57,3 +57,18 @@ export function isValidIban(value: string): boolean {
 
 export const isValidSwift = (v: string) =>
   /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(v.trim().toUpperCase())
+
+/** Chave de acesso da NF-e: 44 dígitos com dígito verificador (módulo 11, pesos 2–9). */
+export function isValidNfeKey(value: string): boolean {
+  const k = onlyDigits(value)
+  if (k.length !== 44) return false
+  let sum = 0
+  let weight = 2
+  for (let i = 42; i >= 0; i--) {
+    sum += Number(k[i]) * weight
+    weight = weight === 9 ? 2 : weight + 1
+  }
+  const rest = sum % 11
+  const dv = rest < 2 ? 0 : 11 - rest
+  return dv === Number(k[43])
+}

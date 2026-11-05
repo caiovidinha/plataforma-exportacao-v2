@@ -21,6 +21,12 @@ const dict = {
     en: 'Hello {name},\n\n{inviter} invited you to the {company} account. Set your password at:\n{link}',
     es: 'Hola {name},\n\n{inviter} te invitó a la cuenta de la empresa {company}. Define tu contraseña en:\n{link}',
   },
+  'email.preregister.subject': { pt: 'Seu pré-cadastro na Amazon Trade', en: 'Your Amazon Trade pre-registration', es: 'Tu prerregistro en Amazon Trade' },
+  'email.preregister.body': {
+    pt: 'Olá {name},\n\nA equipe da Amazon Trade fez o pré-cadastro da empresa {company}. Para ativar seu acesso, defina sua senha e complete o cadastro em:\n{link}\n\nO link vale por 14 dias.',
+    en: 'Hello {name},\n\nThe Amazon Trade team pre-registered {company}. To activate your access, set your password and complete the registration at:\n{link}\n\nThis link is valid for 14 days.',
+    es: 'Hola {name},\n\nEl equipo de Amazon Trade realizó el prerregistro de la empresa {company}. Para activar tu acceso, define tu contraseña y completa el registro en:\n{link}\n\nEl enlace es válido por 14 días.',
+  },
   'notif.onboarding.submitted': { pt: 'Cadastro enviado para análise', en: 'Registration submitted for review' , es: 'Registro enviado para revisión' },
   'notif.onboarding.submitted.body': { pt: '{company} enviou o cadastro para análise de compliance.', en: '{company} submitted its registration for compliance review.' , es: '{company} envió su registro para revisión de cumplimiento.' },
   'notif.onboarding.updated': { pt: 'Cadastro atualizado após aprovação', en: 'Registration updated after approval' , es: 'Registro actualizado tras la aprobación' },

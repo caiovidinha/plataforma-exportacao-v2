@@ -22,6 +22,7 @@ import type {
   IntegrationEnvironment,
   IntegrationMode,
   IntegrationOperation,
+  InvoiceKind,
   JobStatus,
   MemberRole,
   OnboardingStatus,
@@ -108,6 +109,9 @@ export const companies = pgTable(
     reviewedAt: ts('reviewed_at'),
     reviewedBy: uuid('reviewed_by'),
     reviewNote: text('review_note'),
+    /** Pré-cadastro feito pela equipe (importador convidado antes de se registrar). */
+    preRegisteredBy: uuid('pre_registered_by'),
+    preRegisteredAt: ts('pre_registered_at'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -356,6 +360,27 @@ export const shipmentDocuments = pgTable('shipment_documents', {
   note: text('note'),
   createdAt: createdAt(),
 })
+
+/** Notas fiscais / faturas cadastradas no embarque (NF-e com chave de acesso validada). */
+export const invoices = pgTable(
+  'invoices',
+  {
+    id: id(),
+    shipmentId: uuid('shipment_id').notNull().references(() => shipments.id, { onDelete: 'cascade' }),
+    kind: text('kind').$type<InvoiceKind>().notNull(),
+    number: text('number').notNull(),
+    series: text('series'),
+    accessKey: text('access_key'),
+    issueDate: date('issue_date', { mode: 'string' }).notNull(),
+    amount: money('amount').notNull(),
+    currency: text('currency').$type<Currency>().notNull(),
+    notes: text('notes'),
+    status: text('status').$type<'ACTIVE' | 'CANCELLED'>().notNull().default('ACTIVE'),
+    createdBy: uuid('created_by').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('invoices_access_key_unique').on(t.accessKey), index('invoices_shipment_idx').on(t.shipmentId)],
+)
 
 // ---------------------------------------------------------------- parceiros / integrações
 export const partners = pgTable('partners', {

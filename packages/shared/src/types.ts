@@ -7,6 +7,7 @@ import type {
   IntegrationEnvironment,
   IntegrationMode,
   IntegrationOperation,
+  InvoiceKind,
   JobStatus,
   MemberRole,
   OnboardingStatus,
@@ -311,4 +312,19 @@ export interface DashboardDto {
   recentOrders: OrderDto[]
   activeShipments: ShipmentDto[]
   expiringDocuments: DocumentDto[]
+}
+
+export interface InvoiceDto {
+  id: string
+  shipmentId: string
+  kind: InvoiceKind
+  number: string
+  series: string | null
+  accessKey: string | null
+  issueDate: string
+  amount: number
+  currency: Currency
+  notes: string | null
+  status: 'ACTIVE' | 'CANCELLED'
+  createdAt: string
 }

@@ -6,6 +6,7 @@ import {
   INCOTERMS,
   INTEGRATION_ENVIRONMENTS,
   INTEGRATION_MODES,
+  INVOICE_KINDS,
   MEMBER_ROLES,
   PARTNER_TYPES,
   PRICING_MODES,
@@ -14,7 +15,7 @@ import {
   SHIPMENT_DOCUMENT_TYPES,
 } from './enums'
 import { COUNTRY_CODES, PORT_CODES } from './reference'
-import { isValidNcm, onlyDigits } from './validators'
+import { isValidNcm, isValidNfeKey, onlyDigits } from './validators'
 
 // ---------- Auth ----------
 export const passwordSchema = z
@@ -220,3 +221,25 @@ export const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
 })
+
+// ---------- Notas fiscais / faturas do embarque ----------
+export const invoiceInputSchema = z
+  .object({
+    kind: z.enum(INVOICE_KINDS),
+    number: z.string().trim().min(1).max(30),
+    series: z.string().trim().max(10).optional(),
+    /** Obrigatória e validada (44 dígitos + DV) quando `kind = NF_E`. */
+    accessKey: z.string().trim().optional(),
+    issueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    amount: z.number().positive().max(1_000_000_000),
+    currency: z.enum(CURRENCIES).default('BRL'),
+    notes: z.string().trim().max(500).optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.kind === 'NF_E') {
+      if (!v.accessKey || !isValidNfeKey(v.accessKey)) ctx.addIssue({ code: 'custom', path: ['accessKey'], message: 'invalid_nfe_key' })
+    } else if (v.accessKey) {
+      ctx.addIssue({ code: 'custom', path: ['accessKey'], message: 'access_key_only_for_nfe' })
+    }
+  })
+export type InvoiceInput = z.infer<typeof invoiceInputSchema>

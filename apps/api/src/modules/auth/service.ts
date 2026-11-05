@@ -28,7 +28,7 @@ export const toSessionUser = (a: AuthContext): SessionUser => ({
     : null,
 })
 
-async function createEmailToken(ctx: AppContext, userId: string, kind: 'VERIFY_EMAIL' | 'RESET_PASSWORD' | 'INVITE', ttlSec: number) {
+export async function createEmailToken(ctx: AppContext, userId: string, kind: 'VERIFY_EMAIL' | 'RESET_PASSWORD' | 'INVITE', ttlSec: number) {
   const token = randomToken(32)
   await ctx.db.insert(emailTokens).values({
     userId,

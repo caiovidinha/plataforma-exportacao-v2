@@ -8,6 +8,7 @@ import {
 import { badRequest, forbidden, notFound } from '../../lib/errors'
 import { requireAuth, requireCompany, requireMemberRole, requirePlatformRole } from '../../plugins/auth'
 import { readFileBuffer, verifySignedFileToken } from '../files/service'
+import { listPreRegistered, preRegisterImporter, preRegisterImporterSchema, resendPreRegistrationInvite } from './preregistration'
 import * as service from './service'
 
 export const companyRoutes: FastifyPluginAsyncZod = async (app) => {
@@ -99,4 +100,16 @@ export const companyRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post('/admin/documents/:id/review', { preHandler: compliance, schema: { params: z.object({ id: z.uuid() }), body: documentReviewSchema, tags: ['admin'] } }, async (req) =>
     service.reviewDocument(ctx, req.auth!, req.params.id, req.body.decision, req.body.reason),
   )
+
+  // ---- pré-cadastro de importadores (equipe) ----
+  const staff = requirePlatformRole('OPERATIONS', 'COMPLIANCE')
+  app.get('/admin/importers/pre-registered', { preHandler: staff, schema: { tags: ['admin'] } }, async () => listPreRegistered(ctx))
+  app.post('/admin/importers/pre-register', { preHandler: staff, schema: { body: preRegisterImporterSchema, tags: ['admin'] } }, async (req, reply) => {
+    reply.code(201)
+    return preRegisterImporter(ctx, req.auth!, req.body)
+  })
+  app.post('/admin/importers/:companyId/resend-invite', { preHandler: staff, schema: { params: z.object({ companyId: z.uuid() }), tags: ['admin'] } }, async (req) => {
+    await resendPreRegistrationInvite(ctx, req.auth!, req.params.companyId)
+    return { ok: true }
+  })
 }

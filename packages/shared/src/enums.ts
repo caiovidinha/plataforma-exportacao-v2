@@ -154,3 +154,7 @@ export const SHIPMENT_DOCUMENT_TYPES = e([
   'OTHER',
 ] as const)
 export type ShipmentDocumentType = (typeof SHIPMENT_DOCUMENT_TYPES)[number]
+
+/** Notas/faturas cadastradas no embarque. */
+export const INVOICE_KINDS = e(['NF_E', 'COMMERCIAL_INVOICE', 'PROFORMA', 'OTHER'] as const)
+export type InvoiceKind = (typeof INVOICE_KINDS)[number]
