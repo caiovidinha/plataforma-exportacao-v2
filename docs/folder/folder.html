@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Amazon Trade — Folder institucional</title>
+<style>
+  @page { size: A4; margin: 0 }
+  :root { --g:#1b6145; --gd:#124330; --gl:#e8f1ec; --lime:#a9d43f; --ink:#14181d; --mut:#5b6670; --line:#d9e0e4; --bg:#f4f6f5 }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html, body { background: #888 }
+  body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  .page { width: 210mm; height: 297mm; overflow: hidden; position: relative; background: #fff; margin: 0 auto; page-break-after: always; break-after: page }
+  @media screen { .page { margin: 12px auto } }
+  .pad { padding-left: 14mm; padding-right: 14mm }
+  h1, h2, h3 { line-height: 1.12 }
+  .kicker { font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--g) }
+  .lime { color: var(--lime) }
+  .sec-title { font-size: 19pt; font-weight: 800; margin-top: 2mm; color: var(--ink) }
+  .sec-sub { font-size: 9.5pt; color: var(--mut); margin-top: 2mm; max-width: 150mm; line-height: 1.45 }
+
+  /* ---------- página 1 ---------- */
+  .hero { position: relative; height: 112mm; color: #fff; background: #124330 url(../../apps/web/public/img/banner-lp.jpg) center/cover }
+  .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(18,67,48,.93) 0%, rgba(27,97,69,.78) 55%, rgba(27,97,69,.35) 100%) }
+  .hero > * { position: relative }
+  .hero .logo { height: 15mm; margin-top: 11mm }
+  .hero h1 { font-size: 32pt; font-weight: 800; margin-top: 10mm; max-width: 150mm; letter-spacing: -.01em }
+  .hero h1 span { color: var(--lime) }
+  .hero p.sub { font-size: 11pt; line-height: 1.5; margin-top: 5mm; max-width: 135mm; color: #e7f1ec }
+  .hero .pills { position: absolute; left: 14mm; bottom: 9mm; display: flex; gap: 2.5mm; flex-wrap: wrap }
+  .pill { background: var(--lime); color: #12301f; font-weight: 700; font-size: 8pt; padding: 1.6mm 3.2mm }
+  .strip { background: var(--lime); height: 3mm }
+  .feat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; margin-top: 6mm }
+  .feat { border: 1px solid var(--line); padding: 4.2mm 4mm; background: #fff; border-top: 3px solid var(--g) }
+  .feat svg { width: 9mm; height: 9mm; stroke: var(--g); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+  .feat h3 { font-size: 10.5pt; margin-top: 2.2mm }
+  .feat p { font-size: 8.3pt; color: var(--mut); line-height: 1.42; margin-top: 1.5mm }
+  .actors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 7mm; background: var(--g); color: #fff }
+  .actors div { padding: 4mm 4mm; border-right: 1px solid rgba(255,255,255,.18) }
+  .actors div:last-child { border: 0 }
+  .actors b { display: block; font-size: 9.5pt; color: var(--lime) }
+  .actors span { font-size: 8pt; line-height: 1.35; display: block; margin-top: 1mm; color: #dcebe3 }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 11mm; background: var(--gd); color: #cfe3d8; font-size: 7.6pt; display: flex; align-items: center; justify-content: space-between; padding: 0 14mm }
+  .foot b { color: #fff }
+
+  /* ---------- página 2 ---------- */
+  .p2-head { background: var(--bg); padding-top: 11mm; padding-bottom: 6mm; border-bottom: 3px solid var(--lime) }
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-top: 6mm }
+  .role { border: 1px solid var(--line); background: #fff }
+  .role .ph { height: 27mm; background-size: cover; background-position: center; position: relative }
+  .role .ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(18,67,48,.88), rgba(18,67,48,.05) 70%) }
+  .role .ph h3 { position: absolute; left: 4mm; bottom: 3mm; z-index: 1; color: #fff; font-size: 13pt }
+  .role .ph small { position: absolute; right: 4mm; bottom: 3.4mm; z-index: 1; color: var(--lime); font-weight: 700; font-size: 7.5pt; letter-spacing: .1em; text-transform: uppercase }
+  .role ul { list-style: none; padding: 3.5mm 4mm 4mm }
+  .role li { font-size: 8.4pt; line-height: 1.38; padding-left: 4.5mm; position: relative; margin-bottom: 1.9mm }
+  .role li::before { content: ''; position: absolute; left: 0; top: 1.5mm; width: 2mm; height: 2mm; background: var(--lime); border: 1px solid var(--g) }
+  .role li b { color: var(--gd) }
+  .mock { display: grid; grid-template-columns: 1.15fr 1fr; gap: 5mm; margin-top: 6mm; align-items: start }
+  .sim { border: 1px solid var(--line); font-size: 8pt }
+  .sim .bar { background: var(--g); color: #fff; padding: 2.2mm 3mm; display: flex; justify-content: space-between; font-weight: 700 }
+  .sim .bar small { font-weight: 400; color: #cfe3d8 }
+  .sim table { width: 100%; border-collapse: collapse }
+  .sim td { padding: 1.5mm 3mm; border-bottom: 1px solid #eef1f2 }
+  .sim td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600 }
+  .sim td small { display: inline-block; font-size: 6.4pt; background: var(--gl); color: var(--g); padding: .3mm 1.3mm; margin-left: 1.5mm; font-weight: 700 }
+  .sim tr.tot td { background: var(--gl); font-weight: 800; color: var(--gd); font-size: 9pt }
+  .sim .tax { margin: 2.5mm 3mm; border: 1px dashed #d5a52b; background: #fff8e4; padding: 2mm 2.5mm; font-size: 7.4pt; color: #6b4500; display: flex; justify-content: space-between; gap: 3mm }
+  .sim .tax b { white-space: nowrap }
+  .cap { font-size: 7pt; color: var(--mut); margin-top: 1.5mm; font-style: italic }
+  .side { display: grid; gap: 3mm }
+  .mini { border-left: 3px solid var(--lime); background: var(--bg); padding: 3mm 3.5mm }
+  .mini b { font-size: 9pt; color: var(--gd) }
+  .mini p { font-size: 7.9pt; color: var(--mut); line-height: 1.38; margin-top: .8mm }
+
+  /* ---------- página 3 ---------- */
+  .path-wrap { margin-top: 3mm; margin-bottom: 2mm }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.5mm; margin-top: 6mm }
+  .tabs div { border: 1px solid var(--line); border-bottom: 3px solid var(--lime); padding: 3mm; background: #fff }
+  .tabs b { font-size: 8.8pt; color: var(--gd); display: block }
+  .tabs span { font-size: 7.6pt; color: var(--mut); line-height: 1.36; display: block; margin-top: 1mm }
+  .staff { margin-top: 5mm; background: var(--g); color: #fff; padding: 3.2mm 5mm; display: grid; grid-template-columns: auto 1fr; gap: 6mm; align-items: center }
+  .staff b { font-size: 11pt; color: var(--lime); line-height: 1.2 }
+  .staff p { font-size: 8.2pt; line-height: 1.45; color: #dcebe3 }
+  .path-wrap svg { width: 100%; height: auto; display: block }
+  .exc { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-top: 1mm }
+  .exc div { border: 1px dashed #c0675a; background: #fdf1ef; padding: 2.4mm 3mm; font-size: 7.8pt; line-height: 1.38; color: #6c2a21 }
+  .exc b { display: block; font-size: 8.6pt }
+  .partners { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2.2mm; margin-top: 4mm }
+  .partners div { text-align: center; font-size: 6.8pt; font-weight: 700; color: var(--gd); line-height: 1.2 }
+  .partners i { display: block; height: 16mm; background-size: cover; background-position: center; margin-bottom: 1.4mm; border: 1px solid var(--line) }
+  .trust { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.5mm; margin-top: 7mm }
+  .trust div { background: var(--bg); padding: 3.2mm; border-top: 2px solid var(--g) }
+  .trust b { font-size: 8.6pt; color: var(--gd); display: block }
+  .trust span { font-size: 7.5pt; color: var(--mut); line-height: 1.36; display: block; margin-top: 1mm }
+  .cta { position: absolute; left: 0; right: 0; bottom: 0; height: 49mm; background: var(--g); color: #fff; display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; gap: 8mm; padding: 0 14mm; border-top: 3mm solid var(--lime) }
+  .cta h2 { font-size: 18pt }
+  .cta h2 span { color: var(--lime) }
+  .cta p { font-size: 8.8pt; color: #dcebe3; margin-top: 2mm; line-height: 1.45 }
+  .cta .box { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25); padding: 4mm; font-size: 8.4pt; line-height: 1.7 }
+  .cta .box b { color: var(--lime) }
+  .cta img { height: 9mm; margin-bottom: 3mm; display: block }
+  .legal { position: absolute; left: 14mm; right: 14mm; bottom: 51mm; font-size: 6.2pt; color: #8a949c; line-height: 1.35 }
+</style>
+</head>
+<body>
+
+<!-- ============================ FOLHA 1 ============================ -->
+<section class="page">
+  <div class="hero pad">
+    <img class="logo" src="../../apps/web/public/img/logo-branca.png" alt="Amazon Trade">
+    <h1>Castanha-do-Brasil <span>para o mundo.</span></h1>
+    <p class="sub">Conectamos exportadores, importadores e toda a cadeia logística — despacho aduaneiro, frete, seguro e câmbio — em um único fluxo, com dados protegidos e cada etapa rastreável.</p>
+    <div class="pills">
+      <span class="pill">Cadastro verificado</span><span class="pill">Preço transparente</span><span class="pill">Rastreio ponta a ponta</span>
+    </div>
+  </div>
+  <div class="strip"></div>
+
+  <div class="pad" style="margin-top:8mm">
+    <div class="kicker">A plataforma</div>
+    <h2 class="sec-title">Tudo o que a exportação precisa, em um só lugar</h2>
+    <p class="sec-sub">Do cadastro ao pagamento, a Amazon Trade organiza a negociação, os documentos e os parceiros — e deixa a operação visível para quem compra e para quem vende.</p>
+
+    <div class="feat-grid">
+      <div class="feat">
+        <svg viewBox="0 0 24 24"><path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>
+        <h3>Vitrine com preço fixo</h3>
+        <p>O exportador publica o anúncio com preço fechado; o importador faz o pedido e o exportador só aceita ou recusa.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>
+        <h3>Ficha técnica completa</h3>
+        <p>Organoléptico, físico-químico, tolerância de aflatoxina por país e requisitos legais de importação.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <h3>Rastreamento em tempo real</h3>
+        <p>Acompanhe o pedido do cadastro ao pagamento, como no rastreio de uma corrida: cada etapa muda de status.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24"><path d="M2 7h11v9H2zM13 10h4l4 3v3h-8z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
+        <h3>Logística inclusa</h3>
+        <p>Despachante, transportes, câmbio, seguro, certificação e laboratório acionados pela plataforma — sem buscar parceiro.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+        <h3>Segurança comercial</h3>
+        <p>Contrato eletrônico por compra com aceite registrado, seguro de carga e trilha de auditoria de tudo que acontece.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <h3>Inteligência de mercado</h3>
+        <p>Estudos e informativos do setor (Apex-Brasil, CNA, MAPA) à mão, dentro do painel — sem sair da plataforma.</p>
+      </div>
+    </div>
+
+    <div class="actors">
+      <div><b>Exportador</b><span>Publica produtos, confirma pedidos, emite e registra notas.</span></div>
+      <div><b>Importador</b><span>Simula o custo, faz o pedido e acompanha o embarque.</span></div>
+      <div><b>Parceiros</b><span>Despacho, frete, seguro e câmbio ligados ao mesmo fluxo.</span></div>
+      <div><b>Equipe Trade</b><span>Compliance, operação e suporte ao longo de cada etapa.</span></div>
+    </div>
+  </div>
+
+  <div class="foot"><span><b>Amazon Trade</b> · marketplace B2B de exportação</span><span>1 / 3</span></div>
+</section>
+
+<!-- ============================ FOLHA 2 ============================ -->
+<section class="page">
+  <div class="p2-head pad">
+    <div class="kicker">Funcionalidades</div>
+    <h2 class="sec-title">Uma plataforma, dois lados da operação</h2>
+    <p class="sec-sub">Cada perfil vê o que precisa. Os custos aparecem item a item, e as informações sensíveis ficam só com quem deve vê-las.</p>
+  </div>
+
+  <div class="pad">
+    <div class="roles">
+      <div class="role">
+        <div class="ph" style="background-image:url(../../apps/web/public/img/exportador.webp)"><h3>Para o exportador</h3><small>Vende</small></div>
+        <ul>
+          <li><b>Cadastro (KYC) guiado</b> com salvamento por seção e acompanhamento da análise de compliance.</li>
+          <li><b>Produtos com ficha técnica</b> e condições comerciais: preço, MOQ, safra, embalagem e portos.</li>
+          <li><b>Pedidos para aceitar ou recusar</b>; a confirmação gera o contrato e abre o embarque.</li>
+          <li><b>Simulador próprio</b> com a <b>estimativa de tributação</b> do destino — visível só para o exportador e a operação.</li>
+          <li><b>Notas fiscais no pedido:</b> NF-e com chave validada, faturas e nota provisória até a integração com a SEFAZ.</li>
+          <li><b>Painel de controle do pedido:</b> resumo, simulação completa, notas e evolução.</li>
+        </ul>
+      </div>
+      <div class="role">
+        <div class="ph" style="background-image:url(../../apps/web/public/img/importador.webp)"><h3>Para o importador</h3><small>Compra</small></div>
+        <ul>
+          <li><b>Pré-cadastro assistido:</b> nossa equipe cadastra a empresa e envia o convite para ativar o acesso.</li>
+          <li><b>Catálogo em vitrine</b> com preço, ficha técnica e requisitos para o país de destino.</li>
+          <li><b>Simulação transparente:</b> frete, seguro, câmbio e despacho por incoterm, com origem de cada valor.</li>
+          <li><b>Pedido em poucos cliques</b> e <b>contrato em PDF</b> entre importador, Trade e exportador.</li>
+          <li><b>Rastreio do embarque</b> etapa por etapa, com documentos e linha do tempo.</li>
+          <li><b>Notificações</b> a cada mudança de status do pedido.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mock">
+      <div>
+        <div class="sim">
+          <div class="bar"><span>Simulação · 5 t de castanha crua</span><small>Belém (BRBEL) → Rotterdam (NLRTM) · CIF</small></div>
+          <table>
+            <tr><td>Produto (fatura do exportador)</td><td>US$ 35.530,00</td></tr>
+            <tr><td>Frete marítimo <small>PARCEIRO</small></td><td>US$ 3.200,00</td></tr>
+            <tr><td>Seguro da carga <small>TABELA</small></td><td>US$ 360,00</td></tr>
+            <tr><td>Câmbio <small>TABELA</small></td><td>US$ 540,00</td></tr>
+            <tr><td>Despacho aduaneiro e documentos <small>TABELA</small></td><td>US$ 1.100,00</td></tr>
+            <tr><td>Taxa de serviço Amazon Trade</td><td>US$ 399,00</td></tr>
+            <tr class="tot"><td>Total estimado até o destino</td><td>US$ 41.129,00</td></tr>
+          </table>
+          <div class="tax"><span><b>Estimativa de tributação (destino)</b><br>Exibida apenas ao exportador e à equipe — não entra no total do importador.</span><b>US$ 5.757,35</b></div>
+        </div>
+        <p class="cap">Tela ilustrativa com valores de exemplo. Os preços reais vêm das tarifas cadastradas ou das APIs dos parceiros.</p>
+      </div>
+      <div class="side">
+        <div class="mini"><b>Preço por tabela ou por API</b><p>Cada serviço pode usar tarifa cadastrada ou a cotação do parceiro, com alternância e plano B automático.</p></div>
+        <div class="mini"><b>Contrato por compra</b><p>PDF bilíngue (PT/EN) com as três partes, aceite eletrônico com data, usuário e IP, e hash dos termos.</p></div>
+        <div class="mini"><b>Três idiomas</b><p>Português, inglês e espanhol em todo o site e nos e-mails.</p></div>
+      </div>
+    </div>
+
+    <div style="margin-top:7mm"><div class="kicker">Painel de controle do pedido</div></div>
+    <div class="tabs">
+      <div><b>Resumo</b><span>Partes, produto, rota, quantidade e o contrato com os aceites.</span></div>
+      <div><b>Simulação completa</b><span>Todas as linhas de custo, a origem de cada valor e a validade.</span></div>
+      <div><b>Notas</b><span>NF-e (provisória ou autorizada), faturas e PDF de cada nota.</span></div>
+      <div><b>Evolução do pedido</b><span>Etapas, tarefas, documentos e linha do tempo do embarque.</span></div>
+    </div>
+  </div>
+
+  <div class="foot"><span><b>Amazon Trade</b> · funcionalidades</span><span>2 / 3</span></div>
+</section>
+
+<!-- ============================ FOLHA 3 ============================ -->
+<section class="page">
+  <div class="p2-head pad">
+    <div class="kicker">Passo a passo</div>
+    <h2 class="sec-title">Do cadastro ao pagamento, cada etapa visível</h2>
+    <p class="sec-sub">Todo embarque percorre as mesmas etapas, com responsáveis, tarefas e documentos definidos — e o status atualiza sozinho.</p>
+  </div>
+
+  <div class="pad">
+    <div class="path-wrap">
+      <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+        <!-- caminho -->
+        <path d="M40,150 C110,150 140,80 210,80 S310,170 380,170 S480,80 550,80 S650,150 720,150" fill="none" stroke="#dfe8e3" stroke-width="16" stroke-linecap="round"/>
+        <path d="M40,150 C110,150 140,80 210,80 S310,170 380,170 S480,80 550,80 S650,150 720,150" fill="none" stroke="#1b6145" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+        <!-- nós -->
+        <g fill="#1b6145">
+          <circle cx="40" cy="150" r="21"/><circle cx="210" cy="80" r="21"/><circle cx="380" cy="170" r="21"/><circle cx="550" cy="80" r="21"/><circle cx="720" cy="150" r="21"/>
+        </g>
+        <g fill="#a9d43f"><circle cx="40" cy="150" r="9"/><circle cx="210" cy="80" r="9"/><circle cx="380" cy="170" r="9"/><circle cx="550" cy="80" r="9"/><circle cx="720" cy="150" r="9"/></g>
+        <g fill="#124330" font-size="12" font-weight="800" text-anchor="middle"><text x="40" y="154">1</text><text x="210" y="84">2</text><text x="380" y="174">3</text><text x="550" y="84">4</text><text x="720" y="154">5</text></g>
+        <!-- textos -->
+        <g text-anchor="middle" fill="#14181d">
+          <g text-anchor="start">
+            <text x="8" y="200" font-size="13" font-weight="800">Negócio</text>
+            <text x="8" y="216" font-size="9.5" fill="#5b6670">Cadastro verificado, simulação</text>
+            <text x="8" y="229" font-size="9.5" fill="#5b6670">e pedido confirmado</text>
+          </g>
+
+          <text x="210" y="14" font-size="13" font-weight="800">Mercadoria pronta</text>
+          <text x="210" y="28" font-size="9.5" fill="#5b6670">Nota fiscal, coleta e documentos</text>
+          <text x="210" y="40" font-size="9.5" fill="#5b6670">do exportador</text>
+
+          <text x="380" y="222" font-size="13" font-weight="800">Mercadoria no porto</text>
+          <text x="380" y="238" font-size="9.5" fill="#5b6670">Despacho, frete marítimo e</text>
+          <text x="380" y="251" font-size="9.5" fill="#5b6670">seguro acionados</text>
+
+          <text x="550" y="14" font-size="13" font-weight="800">Mercadoria liberada</text>
+          <text x="550" y="28" font-size="9.5" fill="#5b6670">Embarque, BL e chegada</text>
+          <text x="550" y="40" font-size="9.5" fill="#5b6670">ao destino</text>
+
+          <g text-anchor="end">
+            <text x="752" y="200" font-size="13" font-weight="800">Pagamento</text>
+            <text x="752" y="216" font-size="9.5" fill="#5b6670">Câmbio liquidado e</text>
+            <text x="752" y="229" font-size="9.5" fill="#5b6670">operação encerrada</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="exc">
+      <div><b>Ramo de exceção · Não pagamento</b>Acionamento do seguro contratado, análise jurídica e registro completo do caso na linha do tempo.</div>
+      <div><b>Ramo de exceção · Mercadoria recusada</b>Tratativa com o importador, destinação da carga e acionamento das coberturas, sem perder a rastreabilidade.</div>
+    </div>
+
+    <div style="margin-top:9mm">
+      <div class="kicker">Rede de parceiros</div>
+      <div class="partners">
+        <div><i style="background-image:url(../../apps/web/public/img/despachante.webp)"></i>Despachante aduaneiro</div>
+        <div><i style="background-image:url(../../apps/web/public/img/companhia-navegacao.webp)"></i>Transporte marítimo</div>
+        <div><i style="background-image:url(../../apps/web/public/img/transportadora.webp)"></i>Transporte terrestre</div>
+        <div><i style="background-image:url(../../apps/web/public/img/seguradora.webp)"></i>Seguro</div>
+        <div><i style="background-image:url(../../apps/web/public/img/corretora.webp)"></i>Câmbio</div>
+        <div><i style="background-image:url(../../apps/web/public/img/certificadora.webp)"></i>Certificação</div>
+        <div><i style="background-image:url(../../apps/web/public/img/laboratorio.webp)"></i>Laboratório</div>
+        <div><i style="background-image:url(../../apps/web/public/img/terminal.webp)"></i>Terminal</div>
+      </div>
+    </div>
+
+    <div class="trust">
+      <div><b>Compliance</b><span>Cadastro extenso e documentos revisados antes de qualquer negociação.</span></div>
+      <div><b>Dados protegidos</b><span>Acesso por perfil, sessões seguras e segredos de integração criptografados.</span></div>
+      <div><b>Compartilhamento mínimo</b><span>Cada parceiro recebe só o dado da sua etapa, com registro (LGPD).</span></div>
+      <div><b>Auditoria</b><span>Toda ação sensível fica registrada: quem fez, quando e o quê.</span></div>
+    </div>
+
+    <div class="staff">
+      <b>Backoffice<br>Amazon Trade</b>
+      <p>Fila de análise de compliance, pré-cadastro de importadores com convite por e-mail, gestão de tarifas e da chave <i>tabela × API</i> por serviço, parceiros e integrações, acompanhamento de todos os pedidos e embarques e registro de auditoria.</p>
+    </div>
+  </div>
+
+  <p class="legal">Material ilustrativo. Valores, prazos e telas são exemplos e não constituem oferta. Parceiros e integrações estão sujeitos a contratação e homologação; a emissão de NF-e integrada à SEFAZ está em implantação (enquanto isso, a plataforma gera nota provisória sem valor fiscal). O texto do contrato é um modelo sujeito a revisão jurídica.</p>
+  <div class="cta">
+    <div>
+      <img src="../../apps/web/public/img/logo-branca.png" alt="Amazon Trade">
+      <h2>Pronto para exportar com <span>previsibilidade?</span></h2>
+      <p>Cadastre sua empresa, publique seus produtos ou simule sua primeira importação. Nossa equipe acompanha cada passo.</p>
+    </div>
+    <div class="box"><b>Fale com a gente</b><br>[www.seudominio.com.br]<br>[contato@seudominio.com.br]<br>[+55 00 0000-0000]</div>
+  </div>
+</section>
+
+<script>
+  // Pré-visualização de uma folha só: folder.html#p2 (não afeta a impressão/PDF sem hash)
+  var m = location.hash.match(/^#p(\d)$/)
+  if (m) document.querySelectorAll('.page').forEach(function (el, i) { if (i !== m[1] - 1) el.style.display = 'none'; else { el.style.margin = '0' } })
+</script>
+</body>
+</html>
