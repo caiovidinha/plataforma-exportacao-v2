@@ -64,7 +64,7 @@ Todas as variáveis estão em [`.env.example`](.env.example). Em produção troq
 
 ## Deploy
 
-Passo a passo sem custo (VM gratuita + Docker + HTTPS) em [`docs/deploy.md`](docs/deploy.md); seed de produção idempotente com equipe, parceiros provisórios, chave de preço e tarifas.
+**Render + Neon (gratuito, recomendado):** [`docs/deploy-render.md`](docs/deploy-render.md). Alternativa em VM própria (Docker + HTTPS): [`docs/deploy.md`](docs/deploy.md); seed de produção idempotente com equipe, parceiros provisórios, chave de preço e tarifas.
 
 ## O que ainda depende de decisão externa
 

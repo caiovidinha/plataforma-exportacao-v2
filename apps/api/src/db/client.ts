@@ -38,6 +38,8 @@ function migrationsDir(): string {
 export async function createDb(cfg: Pick<Config, 'DB_DRIVER' | 'DATABASE_URL' | 'PGLITE_DATA_DIR'>): Promise<DbHandle> {
   if (cfg.DB_DRIVER === 'pg') {
     const pool = new pg.Pool({ connectionString: cfg.DATABASE_URL, max: 10 })
+    // bancos gerenciados encerram conexões ociosas; sem este tratamento o processo cairia
+    pool.on('error', (err) => console.error(`[db] conexão ociosa encerrada: ${err.message}`))
     const db = drizzlePg(pool, { schema })
     return {
       db: db as unknown as Db,

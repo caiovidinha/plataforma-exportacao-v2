@@ -1,0 +1,76 @@
+# Blueprint do Render (plano gratuito): API + Web. Passo a passo em docs/deploy-render.md.
+# Banco: Postgres externo persistente (ex.: Neon) — o Postgres gratuito do Render expira em 30 dias.
+services:
+  - type: web
+    name: amazon-trade-api
+    runtime: node
+    plan: free
+    region: virginia
+    branch: feat/amazon-trade
+    autoDeployTrigger: commit
+    buildCommand: npm ci --include=dev && npm run build -w @amazon-trade/api
+    # plano gratuito não tem preDeploy/shell: o seed (idempotente) roda a cada partida
+    startCommand: cd apps/api && node dist/db/seed.js && node dist/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=384
+      - key: DB_DRIVER
+        value: pg
+      - key: DATABASE_URL
+        sync: false # connection string do Neon (com sslmode=require)
+      - key: STORAGE_DRIVER
+        value: db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SECRETS_MASTER_KEY
+        generateValue: true # 256 bits em base64
+      - key: WEB_ORIGIN
+        sync: false # URL pública do site, ex.: https://amazon-trade-web.onrender.com
+      - key: PUBLIC_API_URL
+        sync: false # URL do site + /api, ex.: https://amazon-trade-web.onrender.com/api
+      - key: INTEGRATION_WORKER_INTERVAL_MS
+        value: '10000'
+      # ---- e-mail (o plano gratuito bloqueia SMTP): troque para `brevo` quando tiver a chave ----
+      - key: MAIL_DRIVER
+        value: console # os e-mails (com os links) aparecem nos logs
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false # ex.: Amazon Trade <voce@seudominio.com> (remetente validado no Brevo)
+      # ---- identificação da TRADE no contrato ----
+      - key: TRADE_LEGAL_NAME
+        sync: false
+      - key: TRADE_TAX_ID
+        sync: false
+      - key: TRADE_ADDRESS
+        sync: false
+      # ---- seed completo (igual ao ambiente local, com parceiros SIMULADOS) ----
+      - key: SEED_PROFILE
+        value: full
+      - key: ALLOW_SANDBOX
+        value: 'true'
+      - key: SEED_DEMO_PASSWORD
+        sync: false # 12+ caracteres: senha das contas admin@/ops@/compliance@/exportador@/importador@
+
+  - type: web
+    name: amazon-trade-web
+    runtime: node
+    plan: free
+    region: virginia
+    branch: feat/amazon-trade
+    autoDeployTrigger: commit
+    buildCommand: npm ci --include=dev && npm run build -w @amazon-trade/web
+    startCommand: npm run start -w @amazon-trade/web
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NEXT_TELEMETRY_DISABLED
+        value: '1'
+      - key: API_INTERNAL_URL
+        sync: false # URL pública da API, ex.: https://amazon-trade-api.onrender.com (lida no BUILD)

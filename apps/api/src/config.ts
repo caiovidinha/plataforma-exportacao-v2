@@ -50,7 +50,8 @@ const envSchema = z.object({
 export type Config = Omit<z.infer<typeof envSchema>, 'COOKIE_SECURE'> & { COOKIE_SECURE: boolean }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
-  const parsed = envSchema.safeParse(env)
+  // hospedagens (Render etc.) informam a porta em PORT
+  const parsed = envSchema.safeParse({ ...env, API_PORT: env.API_PORT ?? env.PORT })
   if (!parsed.success) {
     const msg = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('\n  ')
     throw new Error(`Configuração inválida:\n  ${msg}`)
