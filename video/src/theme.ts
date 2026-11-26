@@ -12,5 +12,4 @@ export const C = {
   white: '#ffffff',
 }
 
-export const FPS = 30
-export const TRANSITION = 14
+export const TRANSITION = 8

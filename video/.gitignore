@@ -1,2 +1,4 @@
 node_modules/
 out/
+# capturas (≈40 MB): geradas por `npm run capture`
+public/shots/

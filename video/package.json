@@ -6,9 +6,11 @@
   "type": "module",
   "scripts": {
     "capture": "node scripts/capture.mjs",
+    "script": "node scripts/roteiro.mjs",
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Apresentacao out/amazon-trade.mp4",
-    "still": "remotion still src/index.ts Apresentacao",
+    "render:pt": "remotion render src/index.ts Apresentacao-PT out/amazon-trade-pt.mp4 --crf 24",
+    "render:en": "remotion render src/index.ts Presentation-EN out/amazon-trade-en.mp4 --crf 24",
+    "render": "npm run render:pt && npm run render:en",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
