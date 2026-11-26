@@ -85,7 +85,7 @@ export default function Landing() {
             </div>
             <div className="mt-6 flex flex-wrap gap-2 sm:hidden">
               <Link href="/register?type=EXPORTER" className={`${LIME} px-4 py-2 text-xs font-semibold text-brand-950`}>{t('landing.cta.exporter')}</Link>
-              <Link href="/register?type=IMPORTER" className="border border-white/50 px-4 py-2 text-xs font-semibold">{t('landing.cta.importer')}</Link>
+              <Link href="/pre-cadastro" className="border border-white/50 px-4 py-2 text-xs font-semibold">{t('landing.cta.importer')}</Link>
             </div>
           </div>
         </div>
@@ -146,7 +146,7 @@ export default function Landing() {
         <div className="grid gap-6 lg:grid-cols-2">
           {[
             { img: 'exportador', title: t('landing.exporter.title'), text: t('landing.exporter.text'), items: [t('landing.exporter.i1'), t('landing.exporter.i2'), t('landing.exporter.i3')], cta: t('landing.cta.exporter'), href: '/register?type=EXPORTER' },
-            { img: 'importador', title: t('landing.importer.title'), text: t('landing.importer.text'), items: [t('landing.importer.i1'), t('landing.importer.i2'), t('landing.importer.i3')], cta: t('landing.cta.importer'), href: '/register?type=IMPORTER' },
+            { img: 'importador', title: t('landing.importer.title'), text: t('landing.importer.text'), items: [t('landing.importer.i1'), t('landing.importer.i2'), t('landing.importer.i3')], cta: t('landing.cta.prelead'), href: '/pre-cadastro', alt: { label: t('landing.cta.fullAccount'), href: '/register?type=IMPORTER' } },
           ].map((c) => (
             <article key={c.img} className="flex flex-col overflow-hidden border border-brand-100 bg-white sm:flex-row">
               <div className="relative h-36 shrink-0 overflow-hidden sm:h-auto sm:w-[34%]">
@@ -163,9 +163,12 @@ export default function Landing() {
                     </li>
                   ))}
                 </ul>
-                <Link href={c.href} className={`mt-4 inline-flex items-center gap-2 ${LIME} px-3.5 py-1.5 text-xs font-semibold text-brand-950 hover:bg-[#bde253]`}>
-                  {c.cta} <ArrowRight className="h-4 w-4" />
-                </Link>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <Link href={c.href} className={`inline-flex items-center gap-2 ${LIME} px-3.5 py-1.5 text-xs font-semibold text-brand-950 hover:bg-[#bde253]`}>
+                    {c.cta} <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  {'alt' in c && c.alt && <Link href={c.alt.href} className="text-xs font-semibold text-brand-700 hover:underline">{c.alt.label}</Link>}
+                </div>
               </div>
             </article>
           ))}
@@ -321,6 +324,7 @@ export default function Landing() {
           <div className="flex items-center gap-5 text-xs">
             <Link href="/login" className="hover:text-white">{t('landing.login')}</Link>
             <Link href="/register" className="hover:text-white">{t('landing.register')}</Link>
+            <Link href="/pre-cadastro" className="hover:text-white">{t('landing.cta.prelead')}</Link>
             <LocaleSwitch tone="light" />
           </div>
         </div>

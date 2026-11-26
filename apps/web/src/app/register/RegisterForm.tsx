@@ -5,7 +5,7 @@ import { Building2, Ship } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { COUNTRIES, registerInputSchema, type SessionUser } from '@amazon-trade/shared'
+import { COUNTRIES, countryMatchesCompanyType, registerFields, type SessionUser } from '@amazon-trade/shared'
 import { Checkbox, Field, Input, Select } from '@/components/ui/form'
 import { Alert, Button } from '@/components/ui/primitives'
 import { api, ApiError } from '@/lib/api'
@@ -14,7 +14,9 @@ import { useL, useLocale, useT } from '@/lib/i18n'
 import { homeFor } from '@/lib/session'
 import { z } from 'zod'
 
-const schema = registerInputSchema.extend({ acceptTerms: z.boolean().refine((v) => v, 'terms_required') })
+const schema = registerFields
+  .extend({ acceptTerms: z.boolean().refine((v) => v, 'terms_required') })
+  .refine((v) => countryMatchesCompanyType(v.companyType, v.country), { path: ['country'], message: 'invalid_country' })
 type Values = z.input<typeof schema>
 
 export function RegisterForm() {
@@ -25,9 +27,9 @@ export function RegisterForm() {
   const qc = useQueryClient()
   const preset = useSearchParams().get('type')
   const [error, setError] = useState<string | null>(null)
-  const { register, handleSubmit, control, watch, formState } = useForm<Values>({
+  const { register, handleSubmit, control, watch, setValue, formState } = useForm<Values>({
     resolver: zodResolver(schema) as never,
-    defaultValues: { companyType: preset === 'IMPORTER' ? 'IMPORTER' : 'EXPORTER', country: preset === 'IMPORTER' ? 'DE' : 'BR', locale, acceptTerms: false },
+    defaultValues: { companyType: preset === 'IMPORTER' ? 'IMPORTER' : 'EXPORTER', country: preset === 'IMPORTER' ? '' : 'BR', locale, acceptTerms: false },
   })
   const type = watch('companyType')
   const e = formState.errors
@@ -61,7 +63,12 @@ export function RegisterForm() {
                 type="button"
                 role="radio"
                 aria-checked={field.value === v}
-                onClick={() => field.onChange(v)}
+                onClick={() => {
+                  if (field.value === v) return
+                  field.onChange(v)
+                  // exportador é sempre do Brasil; importador escolhe um país estrangeiro
+                  setValue('country', v === 'EXPORTER' ? 'BR' : '')
+                }}
                 className={cn('rounded-xl border p-4 text-left transition-colors', field.value === v ? 'border-brand-600 bg-brand-50 ring-1 ring-brand-600' : 'border-ink-300 hover:border-ink-400')}
               >
                 <Icon className={cn('h-5 w-5', field.value === v ? 'text-brand-700' : 'text-ink-400')} />
@@ -75,10 +82,11 @@ export function RegisterForm() {
       <Field label={t('auth.register.company')} required error={e.companyName && t('auth.err.required')}>
         <Input autoComplete="organization" invalid={!!e.companyName} {...register('companyName')} />
       </Field>
-      <Field label={t('auth.register.country')} required className={type === 'EXPORTER' ? 'hidden' : undefined}>
-        <Select options={COUNTRIES.filter((c) => c.code !== 'BR').map((c) => ({ value: c.code, label: tl(c.name) }))} {...register('country')} />
-      </Field>
-      {type === 'EXPORTER' && <input type="hidden" value="BR" {...register('country')} />}
+      {type === 'IMPORTER' && (
+        <Field label={t('auth.register.country')} required error={e.country && t('field.required')}>
+          <Select placeholder="—" invalid={!!e.country} options={COUNTRIES.filter((c) => c.code !== 'BR').map((c) => ({ value: c.code, label: tl(c.name) }))} {...register('country')} />
+        </Field>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t('auth.register.name')} required error={e.fullName && t('auth.err.required')}>
           <Input autoComplete="name" invalid={!!e.fullName} {...register('fullName')} />

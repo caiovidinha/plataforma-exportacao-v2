@@ -9,7 +9,7 @@ import {
   resetPasswordSchema,
   verifyEmailSchema,
 } from '@amazon-trade/shared'
-import { unauthorized } from '../../lib/errors'
+import { AppError, unauthorized } from '../../lib/errors'
 import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
@@ -62,7 +62,9 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
   })
 
   app.post('/auth/resend-verification', { config: strict, preHandler: requireAuth, schema: { tags: ['auth'] } }, async (req) => {
-    if (!req.auth!.user.emailVerifiedAt) await service.sendVerificationEmail(ctx, req.auth!.user)
+    if (!req.auth!.user.emailVerifiedAt && !(await service.sendVerificationEmail(ctx, req.auth!.user))) {
+      throw new AppError(502, 'email_send_failed', 'Não foi possível enviar o e-mail agora. Tente novamente em alguns minutos.')
+    }
     return { ok: true }
   })
 
@@ -92,7 +94,7 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post('/team/invite', { preHandler: requireMemberRole('ADMIN'), schema: { body: inviteMemberSchema, tags: ['team'] } }, async (req, reply) => {
     const u = await service.inviteMember(ctx, req.auth!, req.body)
     reply.code(201)
-    return { id: u.id, email: u.email }
+    return { id: u.id, email: u.email, emailSent: u.emailSent }
   })
 
   app.delete('/team/:id', { preHandler: requireMemberRole('ADMIN'), schema: { params: z.object({ id: z.uuid() }), tags: ['team'] } }, async (req) => {

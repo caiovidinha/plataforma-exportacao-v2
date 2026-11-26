@@ -25,10 +25,11 @@ export function TeamPage() {
   const [removing, setRemoving] = useState<Member | null>(null)
   const canManage = me?.company?.memberRole === 'OWNER' || me?.company?.memberRole === 'ADMIN'
 
-  const add = useSend(() => api('/team/invite', { method: 'POST', body: form }), {
+  const add = useSend(() => api<{ emailSent: boolean }>('/team/invite', { method: 'POST', body: form }), {
     invalidate: ['/team'],
-    onSuccess: () => {
-      toast.success(t('team.invited'))
+    onSuccess: (r) => {
+      if (r.emailSent) toast.success(t('team.invited'))
+      else toast.error(t('team.invitedNoEmail'), { duration: 8000 })
       setInvite(false)
       setForm({ email: '', fullName: '', role: 'OPERATOR' })
     },

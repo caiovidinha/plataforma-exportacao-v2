@@ -16,9 +16,11 @@ const envSchema = z.object({
   PGLITE_DATA_DIR: z.string().default('./.data/pglite'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET precisa ter ao menos 32 caracteres'),
   SECRETS_MASTER_KEY: z.string().refine((v) => Buffer.from(v, 'base64').length === 32, 'SECRETS_MASTER_KEY deve ser 32 bytes em base64'),
-  STORAGE_DRIVER: z.enum(['local']).default('local'),
+  /** `db` guarda os arquivos no próprio Postgres (hospedagens sem disco persistente). */
+  STORAGE_DRIVER: z.enum(['local', 'db']).default('local'),
   STORAGE_LOCAL_DIR: z.string().default('./storage'),
-  MAIL_DRIVER: z.enum(['console', 'smtp', 'memory']).default('console'),
+  MAIL_DRIVER: z.enum(['console', 'smtp', 'brevo', 'memory']).default('console'),
+  BREVO_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().default('Amazon Trade <no-reply@amazontrade.local>'),
   SMTP_URL: z.string().optional(),
   /** Identificação da TRADE (parte do contrato). Preencha em produção. */

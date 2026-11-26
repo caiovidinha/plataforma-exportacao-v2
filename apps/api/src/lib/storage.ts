@@ -1,6 +1,9 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { eq } from 'drizzle-orm'
 import type { Config } from '../config'
+import type { Db } from '../db/client'
+import { fileBlobs } from '../db/schema'
 
 /** Contrato de armazenamento. Trocar por S3/GCS = nova implementação desta interface. */
 export interface StorageAdapter {
@@ -29,6 +32,22 @@ class LocalStorage implements StorageAdapter {
   }
 }
 
+/** Arquivos dentro do Postgres: simples e persistente onde o disco é apagado a cada reinício. */
+export class DbStorage implements StorageAdapter {
+  constructor(private db: Db) {}
+  async put(key: string, data: Buffer) {
+    await this.db.insert(fileBlobs).values({ key, data }).onConflictDoUpdate({ target: fileBlobs.key, set: { data } })
+  }
+  async get(key: string) {
+    const [row] = await this.db.select({ data: fileBlobs.data }).from(fileBlobs).where(eq(fileBlobs.key, key)).limit(1)
+    if (!row) throw new Error('not_found')
+    return row.data
+  }
+  async delete(key: string) {
+    await this.db.delete(fileBlobs).where(eq(fileBlobs.key, key))
+  }
+}
+
 export class MemoryStorage implements StorageAdapter {
   private files = new Map<string, Buffer>()
   async put(key: string, data: Buffer) {
@@ -44,6 +63,7 @@ export class MemoryStorage implements StorageAdapter {
   }
 }
 
-export function createStorage(cfg: Pick<Config, 'STORAGE_DRIVER' | 'STORAGE_LOCAL_DIR'>): StorageAdapter {
+export function createStorage(cfg: Pick<Config, 'STORAGE_DRIVER' | 'STORAGE_LOCAL_DIR'>, db: Db): StorageAdapter {
+  if (cfg.STORAGE_DRIVER === 'db') return new DbStorage(db)
   return new LocalStorage(path.resolve(cfg.STORAGE_LOCAL_DIR))
 }

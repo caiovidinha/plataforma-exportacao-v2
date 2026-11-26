@@ -8,6 +8,9 @@ import type {
   IntegrationMode,
   IntegrationOperation,
   InvoiceKind,
+  LeadProduct,
+  LeadStatus,
+  LeadVolume,
   JobStatus,
   MemberRole,
   OnboardingStatus,
@@ -312,6 +315,36 @@ export interface DashboardDto {
   recentOrders: OrderDto[]
   activeShipments: ShipmentDto[]
   expiringDocuments: DocumentDto[]
+}
+
+export interface ImporterLeadDto {
+  id: string
+  companyName: string
+  country: string
+  taxId: string | null
+  website: string | null
+  contactName: string
+  contactRole: string | null
+  email: string
+  phone: string | null
+  locale: 'pt' | 'en' | 'es'
+  products: LeadProduct[]
+  annualVolume: LeadVolume | null
+  destinationPort: string | null
+  incoterm: Incoterm | null
+  message: string | null
+  status: LeadStatus
+  staffNotes: string | null
+  companyId: string | null
+  /** Já existe usuário na plataforma com este e-mail. */
+  hasAccount: boolean
+  consentAt: string
+  createdAt: string
+}
+
+export interface ImporterLeadListDto {
+  items: ImporterLeadDto[]
+  counts: Record<LeadStatus, number>
 }
 
 export interface InvoiceDto {

@@ -5,6 +5,7 @@ import { companies, companyMembers, companySections, emailTokens, refreshTokens,
 import { audit } from '../../lib/audit'
 import { hashPassword, randomToken, sha256Hex, verifyPassword } from '../../lib/crypto'
 import { AppError, conflict, forbidden, notFound, unauthorized } from '../../lib/errors'
+import { trySend } from '../../lib/mail'
 import { msg } from '../../lib/messages'
 import { signAccessToken, type AuthContext } from '../../plugins/auth'
 
@@ -42,7 +43,7 @@ export async function createEmailToken(ctx: AppContext, userId: string, kind: 'V
 export async function sendVerificationEmail(ctx: AppContext, user: { id: string; email: string; fullName: string; locale: 'pt' | 'en' | 'es' }) {
   const token = await createEmailToken(ctx, user.id, 'VERIFY_EMAIL', 48 * 3600)
   const link = `${ctx.config.WEB_ORIGIN.split(",")[0]!.trim()}/verify-email?token=${token}`
-  await ctx.mailer.send({
+  return trySend(ctx.mailer, {
     to: user.email,
     subject: msg(user.locale, 'email.verify.subject'),
     text: msg(user.locale, 'email.verify.body', { name: user.fullName, link }),
@@ -171,7 +172,7 @@ export async function requestPasswordReset(ctx: AppContext, email: string) {
   if (!user || user.disabledAt) return // sem vazar existência
   const token = await createEmailToken(ctx, user.id, 'RESET_PASSWORD', 3600)
   const link = `${ctx.config.WEB_ORIGIN.split(",")[0]!.trim()}/reset-password?token=${token}`
-  await ctx.mailer.send({
+  await trySend(ctx.mailer, {
     to: user.email,
     subject: msg(user.locale, 'email.reset.subject'),
     text: msg(user.locale, 'email.reset.body', { name: user.fullName, link }),
@@ -226,25 +227,29 @@ export async function inviteMember(
   input: { email: string; fullName: string; role: 'ADMIN' | 'OPERATOR' | 'VIEWER' },
 ) {
   if (!auth.company) throw forbidden('no_company')
-  const existing = await ctx.db.select({ id: users.id }).from(users).where(eq(users.email, input.email)).limit(1)
-  if (existing.length) throw conflict('email_in_use', 'E-mail já cadastrado')
+  const [existing] = await ctx.db.select().from(users).where(eq(users.email, input.email)).limit(1)
+  // quem foi removido de uma equipe (desativado, sem empresa e sem papel na plataforma) pode ser convidado de novo
+  if (existing) {
+    const [membership] = await ctx.db.select({ id: companyMembers.id }).from(companyMembers).where(eq(companyMembers.userId, existing.id)).limit(1)
+    if (!existing.disabledAt || membership || existing.platformRole !== 'NONE') throw conflict('email_in_use', 'E-mail já cadastrado')
+  }
   const user = await ctx.db.transaction(async (tx) => {
-    const [u] = await tx
-      .insert(users)
-      .values({ email: input.email, fullName: input.fullName, passwordHash: await hashPassword(randomToken(24)), locale: auth.user.locale })
-      .returning()
+    const passwordHash = await hashPassword(randomToken(24))
+    const [u] = existing
+      ? await tx.update(users).set({ fullName: input.fullName, passwordHash, disabledAt: null, failedLogins: 0, lockedUntil: null }).where(eq(users.id, existing.id)).returning()
+      : await tx.insert(users).values({ email: input.email, fullName: input.fullName, passwordHash, locale: auth.user.locale }).returning()
     await tx.insert(companyMembers).values({ companyId: auth.company!.id, userId: u!.id, role: input.role })
     await audit(tx, { actorUserId: auth.user.id, companyId: auth.company!.id, action: 'team.invite', entityType: 'user', entityId: u!.id })
     return u!
   })
   const token = await createEmailToken(ctx, user.id, 'INVITE', 7 * 24 * 3600)
   const link = `${ctx.config.WEB_ORIGIN.split(",")[0]!.trim()}/reset-password?token=${token}`
-  await ctx.mailer.send({
+  const emailSent = await trySend(ctx.mailer, {
     to: user.email,
     subject: msg(user.locale, 'email.invite.subject'),
     text: msg(user.locale, 'email.invite.body', { name: user.fullName, inviter: auth.user.fullName, company: auth.company.legalName, link }),
   })
-  return user
+  return { ...user, emailSent }
 }
 
 export async function removeMember(ctx: AppContext, auth: AuthContext, userId: string) {

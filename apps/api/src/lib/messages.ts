@@ -21,6 +21,14 @@ const dict = {
     en: 'Hello {name},\n\n{inviter} invited you to the {company} account. Set your password at:\n{link}',
     es: 'Hola {name},\n\n{inviter} te invitó a la cuenta de la empresa {company}. Define tu contraseña en:\n{link}',
   },
+  'email.lead.subject': { pt: 'Recebemos seu pré-cadastro', en: 'We received your pre-registration', es: 'Recibimos tu prerregistro' },
+  'email.lead.body': {
+    pt: 'Olá,\n\nRecebemos um pré-cadastro de importador na Amazon Trade com este e-mail. Nossa equipe vai analisar as informações e enviar o convite de acesso.\n\nSe não foi você, ignore esta mensagem.',
+    en: 'Hello,\n\nWe received an importer pre-registration on Amazon Trade for this e-mail address. Our team will review the details and send you an access invitation.\n\nIf this was not you, please ignore this message.',
+    es: 'Hola,\n\nRecibimos un prerregistro de importador en Amazon Trade con este correo. Nuestro equipo revisará los datos y te enviará la invitación de acceso.\n\nSi no fuiste tú, ignora este mensaje.',
+  },
+  'notif.lead.new': { pt: 'Novo pré-cadastro de importador', en: 'New importer pre-registration', es: 'Nuevo prerregistro de importador' },
+  'notif.lead.new.body': { pt: '{company} ({country}) preencheu o pré-cadastro.', en: '{company} ({country}) submitted the pre-registration.', es: '{company} ({country}) envió el prerregistro.' },
   'email.preregister.subject': { pt: 'Seu pré-cadastro na Amazon Trade', en: 'Your Amazon Trade pre-registration', es: 'Tu prerregistro en Amazon Trade' },
   'email.preregister.body': {
     pt: 'Olá {name},\n\nA equipe da Amazon Trade fez o pré-cadastro da empresa {company}. Para ativar seu acesso, defina sua senha e complete o cadastro em:\n{link}\n\nO link vale por 14 dias.',

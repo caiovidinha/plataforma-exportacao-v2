@@ -12,6 +12,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  customType,
 } from 'drizzle-orm/pg-core'
 import type {
   CompanyType,
@@ -40,10 +41,17 @@ import type {
   SimulationResult,
   TechnicalSheet,
   ShipmentTrackingDto,
+  LeadProduct,
+  LeadStatus,
+  LeadVolume,
 } from '@amazon-trade/shared'
 
 const id = () => uuid('id').primaryKey().defaultRandom()
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' })
+const bytea = customType<{ data: Buffer; driverData: Uint8Array }>({
+  dataType: () => 'bytea',
+  fromDriver: (v) => Buffer.from(v),
+})
 const createdAt = () => ts('created_at').defaultNow().notNull()
 const updatedAt = () => ts('updated_at').defaultNow().notNull()
 const money = (name: string) => numeric(name, { precision: 16, scale: 2, mode: 'number' })
@@ -388,6 +396,47 @@ export const invoices = pgTable(
   },
   (t) => [uniqueIndex('invoices_access_key_unique').on(t.accessKey), index('invoices_shipment_idx').on(t.shipmentId)],
 )
+
+// ---------------------------------------------------------------- pré-cadastro público de importadores
+export const importerLeads = pgTable(
+  'importer_leads',
+  {
+    id: id(),
+    companyName: text('company_name').notNull(),
+    country: text('country').notNull(),
+    taxId: text('tax_id'),
+    website: text('website'),
+    contactName: text('contact_name').notNull(),
+    contactRole: text('contact_role'),
+    email: text('email').notNull(),
+    phone: text('phone'),
+    locale: text('locale').$type<'pt' | 'en' | 'es'>().notNull(),
+    products: jsonb('products').$type<LeadProduct[]>().notNull().default([]),
+    annualVolume: text('annual_volume').$type<LeadVolume>(),
+    destinationPort: text('destination_port'),
+    incoterm: text('incoterm').$type<Incoterm>(),
+    message: text('message'),
+    /** Aceite LGPD/privacidade registrado no envio. */
+    consentAt: ts('consent_at').notNull(),
+    consentIp: text('consent_ip'),
+    status: text('status').$type<LeadStatus>().notNull().default('NEW'),
+    staffNotes: text('staff_notes'),
+    /** Empresa criada quando a equipe envia o convite. */
+    companyId: uuid('company_id').references(() => companies.id, { onDelete: 'set null' }),
+    handledBy: uuid('handled_by'),
+    handledAt: ts('handled_at'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('importer_leads_status_idx').on(t.status), index('importer_leads_email_idx').on(t.email)],
+)
+
+// ---------------------------------------------------------------- arquivos no banco (STORAGE_DRIVER=db)
+export const fileBlobs = pgTable('file_blobs', {
+  key: text('key').primaryKey(),
+  data: bytea('data').notNull(),
+  createdAt: createdAt(),
+})
 
 // ---------------------------------------------------------------- parceiros / integrações
 export const partners = pgTable('partners', {

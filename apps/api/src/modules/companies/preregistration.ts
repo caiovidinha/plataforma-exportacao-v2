@@ -5,7 +5,8 @@ import type { AppContext } from '../../context'
 import { companies, companyMembers, companySections, users } from '../../db/schema'
 import { audit } from '../../lib/audit'
 import { hashPassword, randomToken } from '../../lib/crypto'
-import { conflict, isUniqueViolation, notFound } from '../../lib/errors'
+import { AppError, conflict, isUniqueViolation, notFound } from '../../lib/errors'
+import { trySend } from '../../lib/mail'
 import { msg } from '../../lib/messages'
 import type { AuthContext } from '../../plugins/auth'
 import { createEmailToken } from '../auth/service'
@@ -24,7 +25,7 @@ export type PreRegisterImporterInput = z.infer<typeof preRegisterImporterSchema>
 async function sendInvite(ctx: AppContext, user: { id: string; email: string; fullName: string; locale: 'pt' | 'en' | 'es' }, company: string) {
   const token = await createEmailToken(ctx, user.id, 'INVITE', 14 * 24 * 3600)
   const origin = ctx.config.WEB_ORIGIN.split(',')[0]!.trim()
-  await ctx.mailer.send({
+  return trySend(ctx.mailer, {
     to: user.email,
     subject: msg(user.locale, 'email.preregister.subject'),
     text: msg(user.locale, 'email.preregister.body', { name: user.fullName, company, link: `${origin}/reset-password?token=${token}` }),
@@ -67,8 +68,8 @@ export async function preRegisterImporter(ctx: AppContext, auth: AuthContext, in
     if (isUniqueViolation(e)) throw conflict('tax_id_in_use', 'Já existe uma empresa com este documento')
     throw e
   }
-  await sendInvite(ctx, created.user, created.company.legalName)
-  return toRow(created.company, created.user)
+  const emailSent = await sendInvite(ctx, created.user, created.company.legalName)
+  return { ...toRow(created.company, created.user), emailSent }
 }
 
 export async function listPreRegistered(ctx: AppContext) {
@@ -93,6 +94,6 @@ export async function resendPreRegistrationInvite(ctx: AppContext, auth: AuthCon
     .limit(1)
   if (!r) throw notFound('company_not_found')
   if (r.u.lastLoginAt) throw conflict('already_activated', 'O contato já ativou o acesso')
-  await sendInvite(ctx, r.u, r.c.legalName)
+  if (!(await sendInvite(ctx, r.u, r.c.legalName))) throw new AppError(502, 'email_send_failed', 'Não foi possível enviar o e-mail agora. Tente novamente em alguns minutos.')
   await audit(ctx.db, { actorUserId: auth.user.id, companyId, action: 'importer.pre_registration_resent', entityType: 'company', entityId: companyId })
 }

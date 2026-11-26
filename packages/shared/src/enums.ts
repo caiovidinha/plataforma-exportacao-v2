@@ -155,6 +155,14 @@ export const SHIPMENT_DOCUMENT_TYPES = e([
 ] as const)
 export type ShipmentDocumentType = (typeof SHIPMENT_DOCUMENT_TYPES)[number]
 
+/** Pré-cadastro público de importadores. */
+export const LEAD_STATUSES = e(['NEW', 'CONTACTED', 'INVITED', 'DISCARDED'] as const)
+export type LeadStatus = (typeof LEAD_STATUSES)[number]
+export const LEAD_PRODUCTS = e(['RAW', 'ORGANIC', 'PREMIUM', 'PROCESSED', 'OTHER'] as const)
+export type LeadProduct = (typeof LEAD_PRODUCTS)[number]
+export const LEAD_VOLUMES = e(['LT_20', 'FROM_20_TO_100', 'FROM_100_TO_500', 'GT_500'] as const)
+export type LeadVolume = (typeof LEAD_VOLUMES)[number]
+
 /** Notas/faturas cadastradas no embarque. */
 export const INVOICE_KINDS = e(['NF_E', 'COMMERCIAL_INVOICE', 'PROFORMA', 'OTHER'] as const)
 export type InvoiceKind = (typeof INVOICE_KINDS)[number]

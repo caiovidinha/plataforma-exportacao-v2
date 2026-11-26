@@ -11,11 +11,12 @@ export async function createContext(overrides: Partial<Config> = {}, parts: Part
   const config = { ...loadConfig(), ...overrides }
   const handle = parts.db ? null : await createDb(config)
   if (handle) await handle.migrate()
+  const db = parts.db ?? handle!.db
   const ctx: AppContext = {
     config,
-    db: parts.db ?? handle!.db,
+    db,
     mailer: parts.mailer ?? createMailer(config),
-    storage: parts.storage ?? createStorage(config),
+    storage: parts.storage ?? createStorage(config, db),
     adapters: parts.adapters ?? new AdapterRegistry(),
     now: parts.now ?? (() => new Date()),
   }

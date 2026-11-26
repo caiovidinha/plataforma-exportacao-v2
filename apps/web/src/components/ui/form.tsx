@@ -55,14 +55,16 @@ export function Checkbox({ checked, onChange, label, disabled }: { checked: bool
 /** Chips removíveis para listas de texto livre (NCM, certificações em texto...). */
 export function TagsInput({ value, onChange, placeholder, validate }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string; validate?: (v: string) => boolean }) {
   const [draft, setDraft] = useState('')
+  const [rejected, setRejected] = useState(false)
   const add = () => {
     const v = draft.trim()
-    if (!v || value.includes(v) || (validate && !validate(v))) return
+    if (!v || value.includes(v)) return
+    if (validate && !validate(v)) return setRejected(true)
     onChange([...value, v])
     setDraft('')
   }
   return (
-    <div className="rounded-lg border border-ink-300 bg-white p-1.5 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/25">
+    <div className={cn('rounded-lg border bg-white p-1.5 focus-within:ring-2', rejected ? 'border-red-400 focus-within:ring-red-500/25' : 'border-ink-300 focus-within:border-brand-500 focus-within:ring-brand-500/25')}>
       <div className="flex flex-wrap gap-1.5">
         {value.map((v) => (
           <span key={v} className="inline-flex items-center gap-1 rounded-md bg-ink-100 px-2 py-1 text-xs text-ink-800">
@@ -75,7 +77,11 @@ export function TagsInput({ value, onChange, placeholder, validate }: { value: s
         <input
           value={draft}
           placeholder={placeholder}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => {
+            setDraft(e.target.value)
+            setRejected(false)
+          }}
+          aria-invalid={rejected}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ',') {
               e.preventDefault()

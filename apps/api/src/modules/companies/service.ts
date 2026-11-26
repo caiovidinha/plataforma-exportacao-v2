@@ -106,6 +106,9 @@ export async function saveSection(ctx: AppContext, auth: AuthContext, key: strin
     throw badRequest('validation_error', 'Dados inválidos', parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })))
   }
   const data = parsed.data as SectionData
+  if (key === 'company' && company.type === 'IMPORTER' && (data as Record<string, unknown>).country === 'BR') {
+    throw badRequest('validation_error', 'Dados inválidos', [{ path: 'country', message: 'invalid_country' }])
+  }
 
   await ctx.db.transaction(async (tx) => {
     await tx

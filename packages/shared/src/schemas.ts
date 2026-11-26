@@ -7,6 +7,8 @@ import {
   INTEGRATION_ENVIRONMENTS,
   INTEGRATION_MODES,
   INVOICE_KINDS,
+  LEAD_PRODUCTS,
+  LEAD_VOLUMES,
   MEMBER_ROLES,
   PARTNER_TYPES,
   PRICING_MODES,
@@ -25,7 +27,7 @@ export const passwordSchema = z
   .regex(/[A-Za-z]/, 'password_needs_letter')
   .regex(/\d/, 'password_needs_digit')
 
-export const registerInputSchema = z.object({
+export const registerFields = z.object({
   email: z.email().toLowerCase(),
   password: passwordSchema,
   fullName: z.string().trim().min(3).max(160),
@@ -37,6 +39,9 @@ export const registerInputSchema = z.object({
   country: z.string().refine((c) => COUNTRY_CODES.includes(c), 'invalid_country'),
   acceptTerms: z.literal(true, { error: 'terms_required' }),
 })
+/** Exportador é sempre brasileiro; importador é sempre estrangeiro. */
+export const countryMatchesCompanyType = (type: string, country: string) => (type === 'EXPORTER' ? country === 'BR' : country !== 'BR')
+export const registerInputSchema = registerFields.refine((v) => countryMatchesCompanyType(v.companyType, v.country), { path: ['country'], message: 'invalid_country' })
 export type RegisterInput = z.infer<typeof registerInputSchema>
 
 export const loginInputSchema = z.object({ email: z.email().toLowerCase(), password: z.string().min(1).max(128) })
@@ -221,6 +226,34 @@ export const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
 })
+
+// ---------- Pré-cadastro de importadores ----------
+const optionalText = (max: number) => z.preprocess((v) => (typeof v === 'string' && !v.trim() ? undefined : v), z.string().trim().max(max).optional())
+
+/** Formulário público (sem login). */
+export const importerLeadSchema = z.object({
+  companyName: z.string().trim().min(2).max(200),
+  country: z.string().refine((c) => COUNTRY_CODES.includes(c) && c !== 'BR', 'invalid_country'),
+  taxId: optionalText(40),
+  website: optionalText(200),
+  contactName: z.string().trim().min(3).max(160),
+  contactRole: optionalText(100),
+  email: z.email().toLowerCase(),
+  phone: optionalText(30),
+  locale: z.enum(['pt', 'en', 'es']).default('en'),
+  products: z.array(z.enum(LEAD_PRODUCTS)).min(1).max(LEAD_PRODUCTS.length),
+  annualVolume: z.enum(LEAD_VOLUMES).optional(),
+  destinationPort: optionalText(10),
+  incoterm: z.enum(INCOTERMS).optional(),
+  message: optionalText(1500),
+  consent: z.literal(true, { error: 'terms_required' }),
+  /** Campo-isca contra robôs: humanos não o veem. */
+  fax: z.string().max(200).optional(),
+})
+export type ImporterLeadInput = z.infer<typeof importerLeadSchema>
+
+export const importerLeadUpdateSchema = z.object({ status: z.enum(['NEW', 'CONTACTED', 'DISCARDED']).optional(), staffNotes: z.string().trim().max(2000).optional() })
+export type ImporterLeadUpdate = z.infer<typeof importerLeadUpdateSchema>
 
 // ---------- Notas fiscais / faturas do embarque ----------
 export const invoiceInputSchema = z

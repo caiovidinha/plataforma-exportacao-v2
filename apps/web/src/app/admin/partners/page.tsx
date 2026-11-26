@@ -3,6 +3,7 @@ import { Check, Copy, Plus, RefreshCw, Settings2, Zap } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { INTEGRATION_ENVIRONMENTS, INTEGRATION_MODES, PARTNER_META, PARTNER_TYPES, type IntegrationDto, type IntegrationEnvironment, type IntegrationMode, type PartnerDto, type PartnerType } from '@amazon-trade/shared'
+import { ConnectorStatus } from '@/components/admin/ConnectorStatus'
 import { Checkbox, Field, Input, NumberInput, Select, Textarea } from '@/components/ui/form'
 import { Modal } from '@/components/ui/overlay'
 import { Alert, Badge, Button, PageHeader, PageLoader, Section } from '@/components/ui/primitives'
@@ -188,6 +189,7 @@ export default function PartnersPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={t('nav.partners')} subtitle={t('admin.partners.subtitle')} />
+      <ConnectorStatus partners={data} />
       {types.map((type) => {
         const meta = PARTNER_META[type]
         const list = data.filter((p) => p.type === type)

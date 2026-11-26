@@ -6,6 +6,7 @@ import { dashboardRoutes } from './dashboard/routes'
 import { integrationAdminRoutes } from './integrations/routes'
 import { partnerActionRoutes, webhookRoutes } from './integrations/public-routes'
 import { invoiceRoutes } from './invoices/routes'
+import { leadRoutes } from './leads/routes'
 import { notificationRoutes } from './notifications/routes'
 import { orderRoutes } from './orders/routes'
 import { pricingAdminRoutes } from './pricing/routes'
@@ -21,6 +22,7 @@ export async function registerModules(app: FastifyInstance) {
   await app.register(orderRoutes)
   await app.register(shipmentRoutes)
   await app.register(invoiceRoutes)
+  await app.register(leadRoutes)
   await app.register(notificationRoutes)
   await app.register(dashboardRoutes)
   await app.register(adminRoutes)

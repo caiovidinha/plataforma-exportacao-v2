@@ -2,10 +2,11 @@
 import { Mail, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-import { COUNTRIES } from '@amazon-trade/shared'
+import { COUNTRIES, type ImporterLeadListDto } from '@amazon-trade/shared'
+import { LeadsPanel } from '@/components/admin/LeadsPanel'
 import { Field, Input, Select } from '@/components/ui/form'
 import { Modal } from '@/components/ui/overlay'
-import { Badge, Button, EmptyState, PageHeader, PageLoader, StatusBadge } from '@/components/ui/primitives'
+import { Badge, Button, EmptyState, PageHeader, PageLoader, StatusBadge, Tabs } from '@/components/ui/primitives'
 import { api, ApiError } from '@/lib/api'
 import { fmtDate } from '@/lib/format'
 import { useIntlLocale, useL, useLocale, useT } from '@/lib/i18n'
@@ -22,7 +23,10 @@ interface Row {
   activated: boolean
 }
 
-/** Pré-cadastro: a equipe cria o importador e o contato recebe o convite para ativar o acesso e completar o cadastro. */
+/**
+ * Importadores: (1) pré-cadastros recebidos pelo formulário público e (2) convidados — empresa criada pela equipe,
+ * cujo contato recebe o e-mail para ativar o acesso e completar o cadastro.
+ */
 export default function ImportersPage() {
   const t = useT()
   const tl = useL()
@@ -30,16 +34,20 @@ export default function ImportersPage() {
   const uiLocale = useLocale()
   const { data, isLoading } = useGet<Row[]>('/admin/importers/pre-registered', { staleTime: 0 })
   const [open, setOpen] = useState(false)
+  const [tab, setTab] = useState<'leads' | 'invited'>('leads')
+  const { data: leads } = useGet<ImporterLeadListDto>('/admin/importer-leads', { query: { status: '', search: '' }, staleTime: 0 })
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState({ companyName: '', country: 'DE', taxId: '', contactName: '', email: '', phone: '', locale: uiLocale as string })
 
   const create = useSend(
-    () => api('/admin/importers/pre-register', { method: 'POST', body: { ...form, taxId: form.taxId || undefined, phone: form.phone || undefined } }),
+    () => api<{ emailSent: boolean }>('/admin/importers/pre-register', { method: 'POST', body: { ...form, taxId: form.taxId || undefined, phone: form.phone || undefined } }),
     {
       invalidate: ['/admin/importers', '/admin/companies'],
       silent: true,
-      onSuccess: () => {
-        toast.success(t('admin.importers.created'))
+      onSuccess: (r) => {
+        if (r.emailSent) toast.success(t('admin.importers.created'))
+        else toast.error(t('admin.leads.invitedNoEmail'), { duration: 8000 })
+        setTab('invited')
         setOpen(false)
         setError(null)
         setForm({ ...form, companyName: '', taxId: '', contactName: '', email: '', phone: '' })
@@ -51,8 +59,20 @@ export default function ImportersPage() {
 
   return (
     <div>
-      <PageHeader title={t('admin.importers.title')} subtitle={t('admin.importers.subtitle')} actions={<Button onClick={() => setOpen(true)}><UserPlus className="h-4 w-4" /> {t('admin.importers.new')}</Button>} />
-      {isLoading ? (
+      <PageHeader title={t('admin.leads.title')} subtitle={t('admin.importers.subtitle')} actions={<Button onClick={() => setOpen(true)}><UserPlus className="h-4 w-4" /> {t('admin.importers.new')}</Button>} />
+      <div className="mb-5">
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          items={[
+            { value: 'leads', label: t('admin.leads.tab'), count: leads?.counts.NEW || undefined },
+            { value: 'invited', label: t('admin.leads.tabInvited'), count: data?.length || undefined },
+          ]}
+        />
+      </div>
+      {tab === 'leads' ? (
+        <LeadsPanel />
+      ) : isLoading ? (
         <PageLoader />
       ) : !data?.length ? (
         <EmptyState icon={<UserPlus className="h-8 w-8" />} title={t('admin.importers.empty')} />
