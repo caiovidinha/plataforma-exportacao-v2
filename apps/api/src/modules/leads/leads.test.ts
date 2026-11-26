@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { DbStorage } from '../../lib/storage'
-import { createActor, type Actor } from '../../test/fixtures'
+import { createActor, multipartBody, PDF, requiredDocs, type Actor } from '../../test/fixtures'
 import { makeTestApp, PASSWORD, uniqueEmail, type TestApp } from '../../test/helpers'
 
 let t: TestApp
@@ -126,6 +126,22 @@ describe('cadastro de contas', () => {
 })
 
 describe('arquivos no banco (STORAGE_DRIVER=db)', () => {
+  it('upload de documento (dentro de transação) funciona e o download devolve o arquivo', async () => {
+    const original = t.ctx.storage
+    t.ctx.storage = new DbStorage(t.ctx.db)
+    try {
+      const a = await createActor(t, { type: 'EXPORTER' })
+      const def = requiredDocs('EXPORTER')[0]!
+      const body = multipartBody({ typeKey: def.key, ...(def.requiresExpiry ? { expiresAt: '2030-01-01' } : {}) }, { name: 'doc.pdf', buffer: PDF })
+      const up = await t.app.inject({ method: 'POST', url: '/documents', headers: { ...a.h, ...body.headers }, payload: body.payload })
+      expect(up.statusCode, up.body).toBe(201)
+      const down = await t.app.inject({ method: 'GET', url: `/documents/${up.json().id}/download`, headers: a.h })
+      expect(Buffer.compare(down.rawPayload, PDF)).toBe(0)
+    } finally {
+      t.ctx.storage = original
+    }
+  }, 20_000)
+
   it('grava, lê byte a byte e apaga', async () => {
     const storage = new DbStorage(t.ctx.db)
     const data = Buffer.from([0, 1, 2, 250, 255, 37, 80, 68, 70])

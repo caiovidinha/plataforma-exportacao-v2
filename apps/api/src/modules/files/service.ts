@@ -48,7 +48,8 @@ export async function storeFile(
 ) {
   const id = randomUUID()
   const storageKey = `${input.ownerCompanyId ?? 'platform'}/${id}`
-  await ctx.storage.put(storageKey, input.buffer)
+  // dentro de uma transação, o driver de banco precisa gravar na MESMA conexão (senão trava)
+  await ctx.storage.put(storageKey, input.buffer, db)
   const [row] = await db
     .insert(files)
     .values({
