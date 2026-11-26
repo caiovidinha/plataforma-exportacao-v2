@@ -13,6 +13,7 @@ import { cn } from '@/lib/cn'
 import { fmtBytes, fmtDate, fmtKg, portName } from '@/lib/format'
 import { useEnumLabel, useIntlLocale, useL, useT } from '@/lib/i18n'
 import { useGet, useSend } from '@/lib/query'
+import { useEventText } from '@/lib/serverText'
 
 export type ShipmentViewer = 'exporter' | 'importer' | 'admin'
 
@@ -185,6 +186,7 @@ function Timeline({ shipmentId }: { shipmentId: string }) {
   const t = useT()
   const locale = useIntlLocale()
   const enumLabel = useEnumLabel()
+  const eventText = useEventText()
   const { data } = useGet<ShipmentEventDto[]>(`/shipments/${shipmentId}/events`)
   return (
     <Section title={t('shipment.timeline')}>
@@ -195,7 +197,7 @@ function Timeline({ shipmentId }: { shipmentId: string }) {
           {data.map((e) => (
             <li key={e.id} className="relative">
               <span className={cn('absolute -left-[25px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-white', e.source === 'PARTNER' ? 'bg-sky-500' : e.source === 'SYSTEM' ? 'bg-amber-500' : 'bg-brand-600')} />
-              <p className="text-sm text-ink-900">{e.message}</p>
+              <p className="text-sm text-ink-900">{eventText(e)}</p>
               <p className="mt-0.5 text-xs text-ink-500">
                 {fmtDate(e.occurredAt, locale, true)} · {e.partnerType ? enumLabel('partner', e.partnerType) : enumLabel('source', e.source)}
               </p>

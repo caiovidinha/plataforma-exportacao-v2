@@ -79,7 +79,7 @@ export function InvoicesPanel({ shipmentId, canEdit }: { shipmentId: string; can
                     {i.protocol && <span className="text-[11px] text-ink-500">{t('invoices.protocol')}: {i.protocol}</span>}
                   </p>
                 )}
-                {i.fiscalMessage && i.fiscalStatus !== 'AUTHORIZED' && <p className="mt-0.5 text-[11px] text-ink-500">{i.fiscalMessage}</p>}
+                {i.fiscalStatus && i.fiscalStatus !== 'AUTHORIZED' && <p className="mt-0.5 text-[11px] text-ink-500">{i.fiscalStatus === 'PROVISIONAL' ? t('invoices.fiscal.provisionalHint') : i.fiscalMessage}</p>}
                 {i.accessKey && <p className="mt-0.5 break-all font-mono text-[11px] text-ink-400">{i.accessKey}</p>}
               </div>
               <span className="text-sm font-medium tabular-nums text-ink-900">{fmtMoney(i.amount, i.currency, locale)}</span>

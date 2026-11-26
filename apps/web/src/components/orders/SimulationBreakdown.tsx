@@ -4,11 +4,13 @@ import type { SimulationResult } from '@amazon-trade/shared'
 import { Badge } from '@/components/ui/primitives'
 import { fmtDate, fmtMoney, portName } from '@/lib/format'
 import { useIntlLocale, useT } from '@/lib/i18n'
+import { useSimLineLabel } from '@/lib/serverText'
 
 /** Decomposição transparente do custo: cada linha mostra de onde veio o preço (tabela, API do parceiro ou sistema). */
 export function SimulationBreakdown({ result, compact, narrow }: { result: SimulationResult; compact?: boolean; narrow?: boolean }) {
   const t = useT()
   const locale = useIntlLocale()
+  const lineLabel = useSimLineLabel()
   const usd = (v: number) => fmtMoney(v, 'USD', locale)
   const anySample = result.lines.some((l) => (l.detail as { sample?: boolean } | undefined)?.sample)
 
@@ -29,7 +31,7 @@ export function SimulationBreakdown({ result, compact, narrow }: { result: Simul
               return (
                 <tr key={l.code}>
                   <td>
-                    <p className="font-medium text-ink-900">{l.label}</p>
+                    <p className="font-medium text-ink-900">{lineLabel(l)}</p>
                     <p className="text-xs text-ink-500">
                       {l.includedInInvoice ? t('sim.inInvoice') : t('sim.extraCost')}
                       {l.service === 'FREIGHT_MARITIME' && ` · ${result.containers}× ${result.containerType}`}
@@ -101,7 +103,7 @@ export function SimulationBreakdown({ result, compact, narrow }: { result: Simul
             </p>
           )}
           <p className="flex items-start gap-1.5">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {result.disclaimer}
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t('sim.disclaimer')}
           </p>
         </div>
       )}
