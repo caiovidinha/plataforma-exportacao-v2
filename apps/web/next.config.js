@@ -1,6 +1,12 @@
 const path = require('node:path')
 
-const API_INTERNAL_URL = process.env.API_INTERNAL_URL || 'http://localhost:4000'
+/** Aceita o endereço da API escrito de formas comuns: sem https://, com barra no final ou com /api. */
+function normalizeApiUrl(raw) {
+  let url = raw.trim().replace(/\/+$/, '').replace(/\/api$/, '')
+  if (!/^https?:\/\//.test(url)) url = `${/^(localhost|127\.0\.0\.1)(:|$)/.test(url) ? 'http' : 'https'}://${url}`
+  return url
+}
+const API_INTERNAL_URL = normalizeApiUrl(process.env.API_INTERNAL_URL || 'http://localhost:4000')
 const hosted = Boolean(process.env.VERCEL || process.env.RENDER)
 
 /** @type {(phase: string) => import('next').NextConfig} */
