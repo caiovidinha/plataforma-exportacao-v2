@@ -1,12 +1,12 @@
 # Roteiro da apresentação — Amazon Trade
 
-Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cadastro → exportador → importador → pedido → operação.
+Duração: **1:43** · 1920×1080. A história segue a jornada: entrada → cadastro → exportador → importador → pedido → operação.
 
 > Gerado de `src/script.ts` (`npm run script`). O vídeo não tem áudio: use as falas abaixo para a locução.
 
 ### 1. Castanha-do-Brasil para o mundo.
 
-**0:00 – 0:03**
+**0:00 – 0:05**
 
 **Locução:** Esta é a Amazon Trade: a castanha-do-brasil para o mundo.
 
@@ -15,7 +15,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 2. Uma plataforma, quatro lados
 
-**0:02 – 0:06**
+**0:04 – 0:11**
 
 **Locução:** Quem exporta, quem importa, os parceiros e a nossa equipe trabalham sobre a mesma informação.
 
@@ -27,7 +27,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 3. Entrada · Pré-cadastro do importador
 
-**0:06 – 0:13** · tela `/pre-cadastro`
+**0:11 – 0:18** · tela `/pre-cadastro`
 
 **Locução:** Tudo começa pelo pré-cadastro: o importador conta quem é e o que quer comprar, sem login.
 
@@ -38,7 +38,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 4. Entrada · Triagem e convite
 
-**0:13 – 0:20** · tela `/admin/importers`
+**0:17 – 0:25** · tela `/admin/importers`
 
 **Locução:** A equipe analisa e, com um clique, o interessado vira empresa cadastrada com convite de acesso.
 
@@ -49,7 +49,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 5. Cadastro · Cadastro guiado e completo
 
-**0:19 – 0:24** · tela `/exporter/onboarding`
+**0:24 – 0:30** · tela `/exporter/onboarding`
 
 **Locução:** Um cadastro guiado reúne os dados e documentos que cada parceiro exige.
 
@@ -60,7 +60,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 6. Cadastro · Análise de compliance
 
-**0:24 – 0:31** · tela `/admin/compliance`
+**0:30 – 0:37** · tela `/admin/compliance`
 
 **Locução:** O compliance revisa cada documento. Só empresas aprovadas publicam, simulam e compram.
 
@@ -71,7 +71,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 7. Exportador · Painel e produtos
 
-**0:31 – 0:37** · tela `/exporter`
+**0:37 – 0:43** · tela `/exporter`
 
 **Locução:** O exportador acompanha tudo pelo painel e publica produtos com ficha técnica completa.
 
@@ -82,7 +82,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 8. Importador · Catálogo e simulação
 
-**0:37 – 0:45** · tela `/store`
+**0:43 – 0:51** · tela `/store`
 
 **Locução:** O importador escolhe o produto e vê, antes de comprar, o custo completo até o porto de destino.
 
@@ -93,7 +93,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 9. Pedido · Do pedido ao contrato
 
-**0:45 – 0:52** · tela `/store/products`
+**0:51 – 0:58** · tela `/store/products`
 
 **Locução:** O pedido chega ao exportador. Ao aceitar, o contrato é gerado e o embarque é aberto.
 
@@ -104,7 +104,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 10. Pedido · Simulação completa
 
-**0:52 – 0:58** · tela `/exporter/orders`
+**0:58 – 1:06** · tela `/exporter/orders`
 
 **Locução:** O exportador vê a composição completa, com a estimativa de tributos que só ele e a equipe enxergam.
 
@@ -115,7 +115,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 11. Pedido · Notas fiscais no pedido
 
-**0:57 – 1:03** · tela `/exporter/orders`
+**1:05 – 1:13** · tela `/exporter/orders`
 
 **Locução:** A nota nasce do próprio pedido. Até a conexão com a SEFAZ, ela é provisória, sem valor fiscal.
 
@@ -126,7 +126,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 12. Pedido · Cinco etapas até o pagamento
 
-**1:02 – 1:07**
+**1:13 – 1:19**
 
 **Locução:** Todo embarque percorre cinco etapas, com responsáveis definidos e fluxos de exceção.
 
@@ -139,7 +139,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 13. Pedido · Evolução em tempo real
 
-**1:07 – 1:14** · tela `/exporter/orders`
+**1:19 – 1:26** · tela `/exporter/orders`
 
 **Locução:** A evolução mostra o que já foi feito, o que falta, quem é o responsável e onde está o navio.
 
@@ -150,7 +150,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 14. Operação · Pronta para os conectores
 
-**1:13 – 1:18** · tela `/admin/partners`
+**1:26 – 1:32** · tela `/admin/partners`
 
 **Locução:** A operação já funciona. Quando cada parceiro entregar sua API, basta ligar o conector.
 
@@ -161,7 +161,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 15. Operação · Preço por tabela ou API
 
-**1:18 – 1:21** · tela `/admin/pricing`
+**1:32 – 1:38** · tela `/admin/pricing`
 
 **Locução:** E o preço de cada serviço vem da tabela ou da cotação do parceiro, com uma chave.
 
@@ -171,7 +171,7 @@ Duração: **1:25** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 16. Do cadastro ao pagamento, em um só lugar.
 
-**1:21 – 1:25**
+**1:38 – 1:43**
 
 **Locução:** Amazon Trade: do cadastro ao pagamento, em um só lugar.
 

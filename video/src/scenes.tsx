@@ -1,7 +1,8 @@
 import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { CHAPTERS, type Lang, type Scene } from './script'
 import { C } from './theme'
-import { buildPlan, lerp, sample, seconds, VIEW, type Camera, type Shot, type Shots } from './timeline'
+import { scenePlan } from './durations'
+import { lerp, sample, seconds, VIEW, type Camera, type Shot, type Shots } from './timeline'
 
 type Of<T extends Scene['type']> = Extract<Scene, { type: T }>
 
@@ -135,7 +136,7 @@ const Pointer = ({ scale }: { scale: number }) => (
 
 export function ScreenScene({ scene, lang, shots }: { scene: Of<'screen'>; lang: Lang; shots: Shots }) {
   const frame = useCurrentFrame()
-  const plan = buildPlan(scene, shots)
+  const plan = scenePlan(scene, lang)
 
   // tela atual (com transição curta a partir da anterior) e a rolagem de cada uma
   const index = plan.shots.reduce((acc, s, i) => (frame >= s.at ? i : acc), 0)

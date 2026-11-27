@@ -42,7 +42,10 @@ export interface Plan {
   clicks: { at: number; x: number; y: number }[]
   highlights: { from: number; to: number; shot: string; mark: string }[]
   urls: { at: number; url: string }[]
+  /** efeitos sonoros, em quadros a partir do início da cena */
+  sfx: { at: number; kind: Sfx }[]
 }
+export type Sfx = 'click' | 'pop' | 'swish' | 'typing'
 
 /** Ritmo geral do vídeo: 1.15 = 15% mais rápido que os tempos escritos no roteiro. */
 export const SPEED = 1.15
@@ -63,13 +66,18 @@ function frameRect(r: Mark, zoom: number): Camera {
   return { s, tx: place(r.x / VIEW.w + fw / 2), ty: place(r.y / VIEW.h + fh / 2) }
 }
 
-export function buildPlan(scene: { id: string; shot: string; url: string; actions: Action[] }, shots: Shots): Plan {
+/**
+ * `stretch` alonga as pausas e movimentos escritos no roteiro (para caber a narração);
+ * `minFrames` segura a última tela até esse total de quadros.
+ */
+export function buildPlan(scene: { id: string; shot: string; url: string; actions: Action[] }, shots: Shots, stretch = 1, minFrames = 0): Plan {
+  const sec = (s: number) => Math.round((s * FPS * stretch) / SPEED)
   const shot = (name: string) => {
     const s = shots[name]
     if (!s) throw new Error(`[${scene.id}] captura inexistente: ${name}`)
     return s
   }
-  const plan: Plan = { frames: 0, shots: [{ at: 0, name: scene.shot, fade: 0 }], scroll: [], camera: [], cursor: [], clicks: [], highlights: [], urls: [{ at: 0, url: scene.url }] }
+  const plan: Plan = { frames: 0, shots: [{ at: 0, name: scene.shot, fade: 0 }], scroll: [], camera: [], cursor: [], clicks: [], highlights: [], urls: [{ at: 0, url: scene.url }], sfx: [] }
   let t = INTRO
   let current = scene.shot
   let scroll = 0
@@ -89,6 +97,7 @@ export function buildPlan(scene: { id: string; shot: string; url: string; action
   }
   const moveScroll = (to: number, frames: number) => {
     if (Math.abs(to - scroll) < 1) return
+    if (frames > 0 && Math.abs(to - scroll) > 160) plan.sfx.push({ at: t, kind: 'swish' })
     plan.scroll.push({ at: t, frames, to })
     scroll = to
   }
@@ -125,6 +134,7 @@ export function buildPlan(scene: { id: string; shot: string; url: string; action
           const visible = { ...r, y: clamp(r.y, 0, VIEW.h), h: Math.min(r.h, VIEW.h - clamp(r.y, 0, VIEW.h)) }
           plan.camera.push({ at: t, frames: 13, to: frameRect(visible, a.zoom ?? 1.5) })
           plan.highlights.push({ from: t + 8, to: Number.MAX_SAFE_INTEGER, shot: current, mark: a.to })
+          plan.sfx.push({ at: t + 8, kind: 'pop' })
           openHighlight = plan.highlights.length - 1
         }
         t += frames
@@ -146,6 +156,7 @@ export function buildPlan(scene: { id: string; shot: string; url: string; action
         plan.cursor.push({ at: t, frames: travel, to: point })
         const clickAt = t + travel + 2
         plan.clicks.push({ at: clickAt, ...point })
+        plan.sfx.push({ at: clickAt, kind: 'click' })
         const swapAt = clickAt + 6
         const t0 = t
         t = swapAt
@@ -157,13 +168,15 @@ export function buildPlan(scene: { id: string; shot: string; url: string; action
       }
       case 'show': {
         endHighlight()
+        // formulário sendo preenchido: o som de digitação vem antes da tela já preenchida
+        if (a.sound === 'typing') plan.sfx.push({ at: Math.max(0, t - 16), kind: 'typing' })
         swap(a.shot, t, a.keep ?? true)
         t += sec(a.s ?? 0.8)
         break
       }
     }
   }
-  plan.frames = t + TAIL
+  plan.frames = Math.max(t + TAIL, minFrames)
   return plan
 }
 

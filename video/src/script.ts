@@ -19,7 +19,7 @@ export type Action =
   /** leva o cursor ao destaque, clica e troca para a captura `then` (`keep` mantém a rolagem) */
   | { do: 'click'; on: string; then: string; keep?: boolean; zoom?: number; url?: string; s?: number }
   /** troca de captura sem clique (ex.: formulário sendo preenchido) */
-  | { do: 'show'; shot: string; keep?: boolean; s?: number }
+  | { do: 'show'; shot: string; keep?: boolean; s?: number; sound?: 'typing' }
 
 interface Base {
   id: string
@@ -61,7 +61,7 @@ export const SCENES: Scene[] = [
     actions: [
       { do: 'wait', s: 0.5 },
       { do: 'zoom', to: 'company', zoom: 1.5, s: 0.7 },
-      { do: 'show', shot: 'pre1', s: 0.9 },
+      { do: 'show', shot: 'pre1', s: 0.9, sound: 'typing' },
       { do: 'scroll', to: 'chip', s: 0.8 },
       { do: 'click', on: 'chip', then: 'pre2', keep: true, s: 1.1 },
       { do: 'scroll', to: 'submit', s: 0.7 },

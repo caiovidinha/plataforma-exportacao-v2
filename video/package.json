@@ -6,6 +6,9 @@
   "type": "module",
   "scripts": {
     "capture": "node scripts/capture.mjs",
+    "sound": "node scripts/sound.mjs",
+    "narrate": "node scripts/narrate.mjs",
+    "narrate:voices": "node scripts/narrate.mjs --voices",
     "script": "node scripts/roteiro.mjs",
     "studio": "remotion studio src/index.ts",
     "render:pt": "remotion render src/index.ts Apresentacao-PT out/amazon-trade-pt.mp4 --crf 24",

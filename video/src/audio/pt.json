@@ -1,0 +1,82 @@
+{
+  "abertura": {
+    "file": "audio/narration/pt/abertura.mp3",
+    "seconds": 4.272,
+    "hash": "0c8dc10f18ea"
+  },
+  "atores": {
+    "file": "audio/narration/pt/atores.mp3",
+    "seconds": 5.898,
+    "hash": "b4e3b4556288"
+  },
+  "pre-cadastro": {
+    "file": "audio/narration/pt/pre-cadastro.mp3",
+    "seconds": 5.759,
+    "hash": "964f112a93e6"
+  },
+  "convite": {
+    "file": "audio/narration/pt/convite.mp3",
+    "seconds": 6.269,
+    "hash": "3d58ea03dded"
+  },
+  "cadastro": {
+    "file": "audio/narration/pt/cadastro.mp3",
+    "seconds": 4.644,
+    "hash": "b45cbe4091f9"
+  },
+  "compliance": {
+    "file": "audio/narration/pt/compliance.mp3",
+    "seconds": 6.223,
+    "hash": "8b0a98506355"
+  },
+  "exportador": {
+    "file": "audio/narration/pt/exportador.mp3",
+    "seconds": 5.712,
+    "hash": "401371763667"
+  },
+  "compra": {
+    "file": "audio/narration/pt/compra.mp3",
+    "seconds": 6.409,
+    "hash": "30b3367f2fe2"
+  },
+  "pedido": {
+    "file": "audio/narration/pt/pedido.mp3",
+    "seconds": 5.619,
+    "hash": "9f6158e4b225"
+  },
+  "custos": {
+    "file": "audio/narration/pt/custos.mp3",
+    "seconds": 6.409,
+    "hash": "95e722071c9b"
+  },
+  "notas": {
+    "file": "audio/narration/pt/notas.mp3",
+    "seconds": 6.548,
+    "hash": "bb29da985494"
+  },
+  "etapas": {
+    "file": "audio/narration/pt/etapas.mp3",
+    "seconds": 5.48,
+    "hash": "aaf9258fcc62"
+  },
+  "evolucao": {
+    "file": "audio/narration/pt/evolucao.mp3",
+    "seconds": 6.316,
+    "hash": "678a7ed7045b"
+  },
+  "conectores": {
+    "file": "audio/narration/pt/conectores.mp3",
+    "seconds": 5.759,
+    "hash": "d4f91c280c6f"
+  },
+  "precos": {
+    "file": "audio/narration/pt/precos.mp3",
+    "seconds": 5.248,
+    "hash": "a177b216e44d"
+  },
+  "encerramento": {
+    "file": "audio/narration/pt/encerramento.mp3",
+    "seconds": 4.319,
+    "hash": "d04adb2cdeec"
+  }
+}

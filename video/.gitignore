@@ -2,3 +2,5 @@ node_modules/
 out/
 # capturas (≈40 MB): geradas por `npm run capture`
 public/shots/
+# áudio gerado: trilha e efeitos (npm run sound) e narração normalizada (npm run narrate, a partir de narration-cache/)
+public/audio/
