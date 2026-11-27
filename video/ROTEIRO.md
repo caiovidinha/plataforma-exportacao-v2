@@ -1,21 +1,21 @@
 # Roteiro da apresentação — Amazon Trade
 
-Duração: **1:43** · 1920×1080. A história segue a jornada: entrada → cadastro → exportador → importador → pedido → operação.
+Duração: **1:55** · 1920×1080. A história segue a jornada: entrada → cadastro → exportador → importador → pedido → operação.
 
 > Gerado de `src/script.ts` (`npm run script`). O vídeo não tem áudio: use as falas abaixo para a locução.
 
-### 1. Castanha-do-Brasil para o mundo.
+### 1. Exportação de castanha, de ponta a ponta.
 
-**0:00 – 0:05**
+**0:00 – 0:08**
 
-**Locução:** Esta é a Amazon Trade: a castanha-do-brasil para o mundo.
+**Locução:** Esta é a Amazon Trade: a plataforma que conecta exportadores e importadores de castanha-do-brasil.
 
 **Na tela:**
 - Exportadores, importadores e toda a cadeia logística em um único fluxo.
 
 ### 2. Uma plataforma, quatro lados
 
-**0:04 – 0:11**
+**0:08 – 0:15**
 
 **Locução:** Quem exporta, quem importa, os parceiros e a nossa equipe trabalham sobre a mesma informação.
 
@@ -27,7 +27,7 @@ Duração: **1:43** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 3. Entrada · Pré-cadastro do importador
 
-**0:11 – 0:18** · tela `/pre-cadastro`
+**0:15 – 0:23** · tela `/pre-cadastro`
 
 **Locução:** Tudo começa pelo pré-cadastro: o importador conta quem é e o que quer comprar, sem login.
 
@@ -38,7 +38,7 @@ Duração: **1:43** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 4. Entrada · Triagem e convite
 
-**0:17 – 0:25** · tela `/admin/importers`
+**0:23 – 0:30** · tela `/admin/importers`
 
 **Locução:** A equipe analisa e, com um clique, o interessado vira empresa cadastrada com convite de acesso.
 
@@ -49,7 +49,7 @@ Duração: **1:43** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 5. Cadastro · Cadastro guiado e completo
 
-**0:24 – 0:30** · tela `/exporter/onboarding`
+**0:30 – 0:36** · tela `/exporter/onboarding`
 
 **Locução:** Um cadastro guiado reúne os dados e documentos que cada parceiro exige.
 
@@ -60,7 +60,7 @@ Duração: **1:43** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 6. Cadastro · Análise de compliance
 
-**0:30 – 0:37** · tela `/admin/compliance`
+**0:35 – 0:44** · tela `/admin/compliance`
 
 **Locução:** O compliance revisa cada documento. Só empresas aprovadas publicam, simulam e compram.
 
@@ -71,7 +71,7 @@ Duração: **1:43** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 7. Exportador · Painel e produtos
 
-**0:37 – 0:43** · tela `/exporter`
+**0:43 – 0:51** · tela `/exporter`
 
 **Locução:** O exportador acompanha tudo pelo painel e publica produtos com ficha técnica completa.
 
@@ -82,7 +82,7 @@ Duração: **1:43** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 8. Importador · Catálogo e simulação
 
-**0:43 – 0:51** · tela `/store`
+**0:51 – 0:59** · tela `/store`
 
 **Locução:** O importador escolhe o produto e vê, antes de comprar, o custo completo até o porto de destino.
 
@@ -93,7 +93,7 @@ Duração: **1:43** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 9. Pedido · Do pedido ao contrato
 
-**0:51 – 0:58** · tela `/store/products`
+**0:59 – 1:06** · tela `/store/products`
 
 **Locução:** O pedido chega ao exportador. Ao aceitar, o contrato é gerado e o embarque é aberto.
 
@@ -104,7 +104,7 @@ Duração: **1:43** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 10. Pedido · Simulação completa
 
-**0:58 – 1:06** · tela `/exporter/orders`
+**1:06 – 1:15** · tela `/exporter/orders`
 
 **Locução:** O exportador vê a composição completa, com a estimativa de tributos que só ele e a equipe enxergam.
 
@@ -115,18 +115,18 @@ Duração: **1:43** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 11. Pedido · Notas fiscais no pedido
 
-**1:05 – 1:13** · tela `/exporter/orders`
+**1:15 – 1:24** · tela `/exporter/orders`
 
-**Locução:** A nota nasce do próprio pedido. Até a conexão com a SEFAZ, ela é provisória, sem valor fiscal.
+**Locução:** A nota fiscal fica no próprio pedido: a chave de acesso é validada e a tarefa da etapa é concluída na hora.
 
 **Na tela:**
-- NF-e emitida a partir do pedido
-- Nota provisória até a conexão com a SEFAZ
-- PDF guardado nos documentos
+- NF-e vinculada ao pedido
+- Chave de acesso validada na hora
+- Tarefa da etapa concluída sozinha
 
 ### 12. Pedido · Cinco etapas até o pagamento
 
-**1:13 – 1:19**
+**1:23 – 1:31**
 
 **Locução:** Todo embarque percorre cinco etapas, com responsáveis definidos e fluxos de exceção.
 
@@ -139,7 +139,7 @@ Duração: **1:43** · 1920×1080. A história segue a jornada: entrada → cada
 
 ### 13. Pedido · Evolução em tempo real
 
-**1:19 – 1:26** · tela `/exporter/orders`
+**1:30 – 1:39** · tela `/exporter/orders`
 
 **Locução:** A evolução mostra o que já foi feito, o que falta, quem é o responsável e onde está o navio.
 
@@ -148,30 +148,20 @@ Duração: **1:43** · 1920×1080. A história segue a jornada: entrada → cada
 - Rastreio do navio e documentos
 - Linha do tempo de tudo que aconteceu
 
-### 14. Operação · Pronta para os conectores
+### 14. Operação · Parceiros no mesmo fluxo
 
-**1:26 – 1:32** · tela `/admin/partners`
+**1:39 – 1:50** · tela `/partner`
 
-**Locução:** A operação já funciona. Quando cada parceiro entregar sua API, basta ligar o conector.
-
-**Na tela:**
-- A operação já funciona em modo manual
-- Cada parceiro por e-mail, webhook ou API
-- Chegou a API? É só ligar
-
-### 15. Operação · Preço por tabela ou API
-
-**1:32 – 1:38** · tela `/admin/pricing`
-
-**Locução:** E o preço de cada serviço vem da tabela ou da cotação do parceiro, com uma chave.
+**Locução:** Despachante, transportadoras, câmbio e seguro recebem suas tarefas e atualizam cada etapa, com documentos, em tempo real.
 
 **Na tela:**
-- Uma chave por serviço
-- Plano B automático pela tabela
+- Despacho, frete, câmbio e seguro
+- Cada parceiro atualiza suas tarefas
+- Documentos direto no embarque
 
-### 16. Do cadastro ao pagamento, em um só lugar.
+### 15. Do cadastro ao pagamento, em um só lugar.
 
-**1:38 – 1:43**
+**1:50 – 1:55**
 
 **Locução:** Amazon Trade: do cadastro ao pagamento, em um só lugar.
 

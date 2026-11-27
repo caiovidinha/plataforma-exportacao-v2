@@ -39,9 +39,9 @@ export const CHAPTERS: Text[] = [x('Entrada', 'Intake'), x('Cadastro', 'Registra
 export const SCENES: Scene[] = [
   {
     id: 'abertura', type: 'cover', seconds: 3.6,
-    title: x('Castanha-do-Brasil', 'Brazil nuts'), highlight: x('para o mundo.', 'to the world.'),
+    title: x('Exportação de castanha,', 'Brazil nut exports,'), highlight: x('de ponta a ponta.', 'end to end.'),
     subtitle: x('Exportadores, importadores e toda a cadeia logística em um único fluxo.', 'Exporters, importers and the whole supply chain in a single flow.'),
-    narration: x('Esta é a Amazon Trade: a castanha-do-brasil para o mundo.', 'This is Amazon Trade: Brazil nuts to the world.'),
+    narration: x('Esta é a Amazon Trade: a plataforma que conecta exportadores e importadores de castanha-do-brasil.', 'This is Amazon Trade: the platform connecting Brazil nut exporters and importers.'),
   },
   {
     id: 'atores', type: 'actors', seconds: 4.6,
@@ -172,15 +172,15 @@ export const SCENES: Scene[] = [
   {
     id: 'notas', type: 'screen', chapter: 4, shot: 'inv0', url: '/exporter/orders',
     title: x('Notas fiscais no pedido', 'Invoices inside the order'),
-    bullets: [x('NF-e emitida a partir do pedido', 'NF-e issued straight from the order'), x('Nota provisória até a conexão com a SEFAZ', 'Provisional until the tax authority is connected'), x('PDF guardado nos documentos', 'PDF stored with the documents')],
+    bullets: [x('NF-e vinculada ao pedido', 'NF-e linked to the order'), x('Chave de acesso validada na hora', 'Access key validated instantly'), x('Tarefa da etapa concluída sozinha', 'Stage task completed automatically')],
     actions: [
       { do: 'wait', s: 0.3 },
-      { do: 'click', on: 'issue', then: 'inv1', s: 1.4 },
-      { do: 'wait', s: 0.6 },
-      { do: 'click', on: 'confirm', then: 'inv2', s: 1.1 },
-      { do: 'zoom', to: 'note', zoom: 1.5, s: 1.7 },
+      { do: 'click', on: 'add', then: 'inv1', s: 1.6 },
+      { do: 'zoom', to: 'key', zoom: 1.6, s: 1.2 },
+      { do: 'click', on: 'save', then: 'inv2', s: 1.1 },
+      { do: 'zoom', to: 'note', zoom: 1.5, s: 1.6 },
     ],
-    narration: x('A nota nasce do próprio pedido. Até a conexão com a SEFAZ, ela é provisória, sem valor fiscal.', 'Invoices are created from the order. Until the tax authority is connected they are provisional, with no fiscal value.'),
+    narration: x('A nota fiscal fica no próprio pedido: a chave de acesso é validada e a tarefa da etapa é concluída na hora.', 'Invoices live inside the order: the access key is validated and the stage task is completed instantly.'),
   },
   {
     id: 'etapas', type: 'path', chapter: 4, seconds: 5.2,
@@ -210,26 +210,17 @@ export const SCENES: Scene[] = [
     narration: x('A evolução mostra o que já foi feito, o que falta, quem é o responsável e onde está o navio.', 'Progress shows what is done, what is left, who owns it and where the vessel is.'),
   },
   {
-    id: 'conectores', type: 'screen', chapter: 5, shot: 'con0', url: '/admin/partners',
-    title: x('Pronta para os conectores', 'Ready for connectors'),
-    bullets: [x('A operação já funciona em modo manual', 'Operations already run in manual mode'), x('Cada parceiro por e-mail, webhook ou API', 'Each partner by e-mail, webhook or API'), x('Chegou a API? É só ligar', 'Got the API? Just switch it on')],
+    id: 'parceiros', type: 'screen', chapter: 5, shot: 'portal0', url: '/partner',
+    title: x('Parceiros no mesmo fluxo', 'Partners in the same flow'),
+    bullets: [x('Despacho, frete, câmbio e seguro', 'Customs, freight, FX and insurance'), x('Cada parceiro atualiza suas tarefas', 'Each partner updates their own tasks'), x('Documentos direto no embarque', 'Documents straight to the shipment')],
     actions: [
-      { do: 'zoom', to: 'hub', zoom: 1.35, s: 1.5 },
-      { do: 'click', on: 'edit', then: 'con1', s: 1.5 },
-      { do: 'zoom', to: 'mode', zoom: 1.7, s: 1.3 },
+      { do: 'wait', s: 0.4 },
+      { do: 'zoom', to: 'tasks', zoom: 1.3, s: 1.2 },
+      { do: 'click', on: 'done', then: 'portal1', keep: true, s: 1.3 },
+      { do: 'scroll', to: 'docs', s: 0.9 },
+      { do: 'zoom', to: 'docs', zoom: 1.35, s: 1.3 },
     ],
-    narration: x('A operação já funciona. Quando cada parceiro entregar sua API, basta ligar o conector.', 'Operations already work. When each partner delivers their API, we just switch the connector on.'),
-  },
-  {
-    id: 'precos', type: 'screen', chapter: 5, shot: 'price0', url: '/admin/pricing',
-    title: x('Preço por tabela ou API', 'Tariff table or partner API'),
-    bullets: [x('Uma chave por serviço', 'One switch per service'), x('Plano B automático pela tabela', 'Automatic fallback to the table')],
-    actions: [
-      { do: 'wait', s: 0.5 },
-      { do: 'click', on: 'api', then: 'price1', s: 1.3 },
-      { do: 'zoom', to: 'api', zoom: 1.5, s: 1.2 },
-    ],
-    narration: x('E o preço de cada serviço vem da tabela ou da cotação do parceiro, com uma chave.', 'And each service price comes from our table or the partner quote, with a single switch.'),
+    narration: x('Despachante, transportadoras, câmbio e seguro recebem suas tarefas e atualizam cada etapa, com documentos, em tempo real.', 'Customs brokers, carriers, FX and insurance get their tasks and update every step, with documents, in real time.'),
   },
   {
     id: 'encerramento', type: 'end', seconds: 5,

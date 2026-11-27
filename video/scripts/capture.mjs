@@ -363,20 +363,49 @@ async function captureLanguage(lang) {
     await click(e, ...tab('simulation'))
     await shot(e, 'ord1', { invoices: tab('invoices'), tax: [t('sim.tax.title'), { closest: 'div.border-dashed' }], table: [null, { sel: 'main table' }] })
     await click(e, ...tab('invoices'))
-    const issue = [t('invoices.issue'), { sel: 'main button' }]
-    await shot(e, 'inv0', { issue })
-    await click(e, ...issue)
-    await shot(e, 'inv1', { confirm: dialogBtn(t('invoices.issue')) }, { viewportOnly: true })
-    await click(e, ...dialogBtn(t('invoices.issue')))
+    // apresentação do produto: sem o texto explicativo sobre a emissão provisória
+    const hideHint = (page) => page.evaluate((text) => { for (const p of document.querySelectorAll('main p')) if (p.textContent.trim() === text) p.remove() }, t('invoices.subtitle'))
+    await hideHint(e)
+    const add = [t('invoices.add'), { sel: 'main button' }]
+    await shot(e, 'inv0', { add })
+    await click(e, ...add)
+    // NF-e já emitida pelo exportador, cadastrada com a chave de acesso (validada pela plataforma)
+    const dialog = '[role=dialog] input:not([type=date])'
+    await fill(e, dialog, 0, '4821')
+    await fill(e, dialog, 1, '1')
+    await fill(e, dialog, 2, nfeKey('15', '2611', cnpj('112223330001'), '001', '000004821'))
+    await fill(e, dialog, 3, '612480')
+    await shot(e, 'inv1', { key: [null, { sel: '[role=dialog] input.font-mono' }], save: dialogBtn(t('common.save')) }, { viewportOnly: true })
+    await click(e, ...dialogBtn(t('common.save')))
     await sleep(1500)
     await open(e, `/exporter/orders/${main.id}`)
     await click(e, ...tab('invoices'))
-    await shot(e, 'inv2', { note: [t('invoices.fiscal.PROVISIONAL'), { closest: 'li' }], progress: tab('progress') })
+    await hideHint(e)
+    await shot(e, 'inv2', { note: ['4821', { sel: 'main li' }], progress: tab('progress') })
     await click(e, ...tab('progress'))
     await sleep(1200)
     await shot(e, 'evo', { stepper: [null, { sel: 'main ol' }], tracking: [t('shipment.tracking'), { sel: 'h2', closest: 'section' }], timeline: [t('shipment.timeline'), { sel: 'h2', closest: 'section' }] })
 
-    // 8) conectores e preços
+    // 8) portal do parceiro: o despachante abre o link do embarque, conclui a tarefa e envia documentos
+    const current = (await call(`/shipments/${shipmentId}`, { as: ops })).json
+    const pending = current.tasks.filter((x) => x.stage === current.stage && x.partnerType && !['DONE', 'SKIPPED'].includes(x.status))
+    const jobs = (await call(`/admin/jobs?shipmentId=${shipmentId}&limit=100`, { as: ops })).json
+    // o portal mostra todas as tarefas do parceiro no embarque: basta um job desse parceiro (de qualquer etapa)
+    const partnerType = Object.fromEntries((await call('/admin/partners', { as: ops })).json.map((p) => [p.id, p.type]))
+    const wanted = new Set(pending.map((x) => x.partnerType))
+    const job = jobs.find((j) => partnerType[j.partnerId] === 'DESPACHANTE' && wanted.has('DESPACHANTE')) ?? jobs.find((j) => wanted.has(partnerType[j.partnerId]))
+    if (!job) throw new Error(`nenhum job para o portal (tarefas: ${pending.map((x) => `${x.key}/${x.partnerType}`).join(', ')}; jobs: ${jobs.map((j) => `${partnerType[j.partnerId]}:${j.taskKey}`).join(', ')})`)
+    const portalUrl = new URL((await call(`/admin/jobs/${job.id}/portal-link`, { method: 'POST', as: ops })).json.url)
+    const partnerPage = await session()
+    await open(partnerPage, portalUrl.pathname)
+    const portalMarks = { tasks: [t('portal.tasks'), { sel: 'h2', closest: 'section' }], done: [t('portal.markDone'), { sel: 'main button' }], docs: [t('portal.documents'), { sel: 'h2', closest: 'section' }] }
+    await shot(partnerPage, 'portal0', portalMarks)
+    await click(partnerPage, ...portalMarks.done)
+    await sleep(1200)
+    await shot(partnerPage, 'portal1', { tasks: portalMarks.tasks, docs: portalMarks.docs })
+
+    // (antigo) conectores e preços — fora da apresentação
+    if (process.env.CAPTURE_ADMIN_EXTRAS) {
     await open(o, '/admin/partners')
     // ambientes ainda não configurados (linha de teste) não entram na apresentação
     await o.evaluate(() => {
@@ -392,6 +421,7 @@ async function captureLanguage(lang) {
     await click(o, ...apiMode)
     await sleep(900)
     await shot(o, 'price1', { api: apiMode })
+    }
 
     writeFileSync(path.join(video, `src/shots/${lang}.json`), `${JSON.stringify(shots, null, 1)}\n`)
     console.log(`ok: ${Object.keys(shots).length} capturas (${lang})`)
@@ -444,6 +474,19 @@ function realistic(value, key, lang) {
   const generic = value.startsWith('Sample') || value === 'Texto de exemplo' || value === 'tag' || value.startsWith('https://example')
   if (!generic) return value
   return FAKE[key] ?? (lang === 'en' ? 'Provided by the company' : 'Informado pela empresa')
+}
+
+/** Chave de acesso de NF-e fictícia com dígito verificador válido (módulo 11). */
+function nfeKey(uf, yymm, cnpjDigits, series, number) {
+  const base = `${uf}${yymm}${cnpjDigits}55${series}${number}1${'48213977'}`
+  let sum = 0
+  let weight = 2
+  for (let i = base.length - 1; i >= 0; i--) {
+    sum += Number(base[i]) * weight
+    weight = weight === 9 ? 2 : weight + 1
+  }
+  const rest = sum % 11
+  return base + (rest < 2 ? 0 : 11 - rest)
 }
 
 /** CNPJ fictício com dígitos verificadores válidos. */

@@ -1,21 +1,21 @@
 # Presentation script — Amazon Trade
 
-Length: **1:41** · 1920×1080. The story follows the journey: intake → registration → exporter → importer → order → operations.
+Length: **1:38** · 1920×1080. The story follows the journey: intake → registration → exporter → importer → order → operations.
 
 > Generated from `src/script.ts` (`npm run script`). The video has no audio: use the lines below for the voice-over.
 
-### 1. Brazil nuts to the world.
+### 1. Brazil nut exports, end to end.
 
-**0:00 – 0:03**
+**0:00 – 0:06**
 
-**Voice-over:** This is Amazon Trade: Brazil nuts to the world.
+**Voice-over:** This is Amazon Trade: the platform connecting Brazil nut exporters and importers.
 
 **On screen:**
 - Exporters, importers and the whole supply chain in a single flow.
 
 ### 2. One platform, four sides
 
-**0:03 – 0:08**
+**0:06 – 0:11**
 
 **Voice-over:** Sellers, buyers, partners and our team work on the same information.
 
@@ -27,7 +27,7 @@ Length: **1:41** · 1920×1080. The story follows the journey: intake → regist
 
 ### 3. Intake · Importer pre-registration
 
-**0:08 – 0:15** · page `/pre-cadastro`
+**0:10 – 0:18** · page `/pre-cadastro`
 
 **Voice-over:** It starts with pre-registration: importers tell us who they are and what they want, no login needed.
 
@@ -38,7 +38,7 @@ Length: **1:41** · 1920×1080. The story follows the journey: intake → regist
 
 ### 4. Intake · Triage and invitation
 
-**0:15 – 0:22** · page `/admin/importers`
+**0:17 – 0:24** · page `/admin/importers`
 
 **Voice-over:** The team reviews it and, in one click, the lead becomes a registered company with an access invitation.
 
@@ -49,7 +49,7 @@ Length: **1:41** · 1920×1080. The story follows the journey: intake → regist
 
 ### 5. Registration · Guided, complete registration
 
-**0:22 – 0:28** · page `/exporter/onboarding`
+**0:24 – 0:30** · page `/exporter/onboarding`
 
 **Voice-over:** A guided registration gathers the data and documents each partner requires.
 
@@ -60,7 +60,7 @@ Length: **1:41** · 1920×1080. The story follows the journey: intake → regist
 
 ### 6. Registration · Compliance review
 
-**0:27 – 0:34** · page `/admin/compliance`
+**0:30 – 0:37** · page `/admin/compliance`
 
 **Voice-over:** Compliance reviews each document. Only approved companies list, simulate and buy.
 
@@ -71,7 +71,7 @@ Length: **1:41** · 1920×1080. The story follows the journey: intake → regist
 
 ### 7. Exporter · Dashboard and products
 
-**0:34 – 0:41** · page `/exporter`
+**0:37 – 0:43** · page `/exporter`
 
 **Voice-over:** Exporters follow everything on the dashboard and publish products with full technical sheets.
 
@@ -82,7 +82,7 @@ Length: **1:41** · 1920×1080. The story follows the journey: intake → regist
 
 ### 8. Importer · Catalog and simulation
 
-**0:41 – 0:48** · page `/store`
+**0:43 – 0:51** · page `/store`
 
 **Voice-over:** Importers pick a product and see the full landed cost before buying.
 
@@ -93,7 +93,7 @@ Length: **1:41** · 1920×1080. The story follows the journey: intake → regist
 
 ### 9. Order · From order to contract
 
-**0:48 – 0:56** · page `/store/products`
+**0:51 – 0:58** · page `/store/products`
 
 **Voice-over:** The order reaches the exporter. On acceptance, the contract is generated and the shipment opens.
 
@@ -104,7 +104,7 @@ Length: **1:41** · 1920×1080. The story follows the journey: intake → regist
 
 ### 10. Order · Full cost breakdown
 
-**0:56 – 1:02** · page `/exporter/orders`
+**0:58 – 1:04** · page `/exporter/orders`
 
 **Voice-over:** The exporter sees the full breakdown, including a tax estimate only they and our team can see.
 
@@ -115,18 +115,18 @@ Length: **1:41** · 1920×1080. The story follows the journey: intake → regist
 
 ### 11. Order · Invoices inside the order
 
-**1:02 – 1:10** · page `/exporter/orders`
+**1:04 – 1:12** · page `/exporter/orders`
 
-**Voice-over:** Invoices are created from the order. Until the tax authority is connected they are provisional, with no fiscal value.
+**Voice-over:** Invoices live inside the order: the access key is validated and the stage task is completed instantly.
 
 **On screen:**
-- NF-e issued straight from the order
-- Provisional until the tax authority is connected
-- PDF stored with the documents
+- NF-e linked to the order
+- Access key validated instantly
+- Stage task completed automatically
 
 ### 12. Order · Five stages to payment
 
-**1:10 – 1:16**
+**1:12 – 1:18**
 
 **Voice-over:** Every shipment goes through five stages, with clear owners and exception flows.
 
@@ -139,7 +139,7 @@ Length: **1:41** · 1920×1080. The story follows the journey: intake → regist
 
 ### 13. Order · Live progress
 
-**1:15 – 1:22** · page `/exporter/orders`
+**1:17 – 1:24** · page `/exporter/orders`
 
 **Voice-over:** Progress shows what is done, what is left, who owns it and where the vessel is.
 
@@ -148,30 +148,20 @@ Length: **1:41** · 1920×1080. The story follows the journey: intake → regist
 - Vessel tracking and documents
 - A timeline of everything that happened
 
-### 14. Operations · Ready for connectors
+### 14. Operations · Partners in the same flow
 
-**1:22 – 1:29** · page `/admin/partners`
+**1:24 – 1:33** · page `/partner`
 
-**Voice-over:** Operations already work. When each partner delivers their API, we just switch the connector on.
-
-**On screen:**
-- Operations already run in manual mode
-- Each partner by e-mail, webhook or API
-- Got the API? Just switch it on
-
-### 15. Operations · Tariff table or partner API
-
-**1:29 – 1:36** · page `/admin/pricing`
-
-**Voice-over:** And each service price comes from our table or the partner quote, with a single switch.
+**Voice-over:** Customs brokers, carriers, FX and insurance get their tasks and update every step, with documents, in real time.
 
 **On screen:**
-- One switch per service
-- Automatic fallback to the table
+- Customs, freight, FX and insurance
+- Each partner updates their own tasks
+- Documents straight to the shipment
 
-### 16. From registration to payment, all in one place.
+### 15. From registration to payment, all in one place.
 
-**1:35 – 1:41**
+**1:33 – 1:38**
 
 **Voice-over:** Amazon Trade: from registration to payment, all in one place.
 

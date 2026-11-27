@@ -60,13 +60,15 @@ const { tsImport } = await import(pathToFileURL(path.resolve(root, '../node_modu
 const { SCENES } = await tsImport(pathToFileURL(path.join(root, 'src/script.ts')).href, import.meta.url)
 
 const MODEL = process.env.ELEVENLABS_MODEL ?? 'eleven_multilingual_v2'
-// PT: "Paulo" (biblioteca pública, sotaque brasileiro, formal); EN: "Eric" (pré-pronta, americano, sereno).
+// PT: "Will" (biblioteca pública, brasileiro, voz grave e calma); EN: "Eric" (pré-pronta, americano, sereno).
 // Troque pelos ids que preferir (--voices lista as da sua conta).
 const VOICES = {
-  pt: process.env.ELEVENLABS_VOICE_PT ?? 'Qrdut83w0Cr152Yb4Xn3',
+  pt: process.env.ELEVENLABS_VOICE_PT ?? 'CstacWqMhJQlnfLPxRG4',
   en: process.env.ELEVENLABS_VOICE_EN ?? 'cjVigY5qzO86Huf0OWal',
 }
-const SETTINGS = { stability: 0.5, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: 1.0 }
+// ritmo por idioma: a voz em português é mais pausada, então fala 10% mais rápido
+const SPEED = { pt: 1.1, en: 1.0 }
+const SETTINGS = (lang) => ({ stability: 0.5, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: SPEED[lang] })
 const WINDOWS_VOICES = { pt: 'Microsoft Maria Desktop', en: 'Microsoft Zira Desktop' }
 
 const LOUDNESS = 'I=-16:TP=-1.5:LRA=11'
@@ -100,7 +102,7 @@ async function elevenlabs(text, lang, previous, next) {
   const res = await fetch(`${API}/text-to-speech/${VOICES[lang]}/with-timestamps?output_format=mp3_44100_128`, {
     method: 'POST',
     headers: { 'xi-api-key': KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({ text, model_id: MODEL, voice_settings: SETTINGS, previous_text: previous || undefined, next_text: next || undefined }),
+    body: JSON.stringify({ text, model_id: MODEL, voice_settings: SETTINGS(lang), previous_text: previous || undefined, next_text: next || undefined }),
   })
   if (!res.ok) throw new Error(`ElevenLabs ${res.status}: ${(await res.text()).slice(0, 300)}`)
   const body = await res.json()
@@ -129,7 +131,7 @@ for (const lang of langs) {
   const map = {}
   for (const [i, scene] of SCENES.entries()) {
     const text = scene.narration[lang]
-    const voice = provider === 'windows' ? WINDOWS_VOICES[lang] : `${VOICES[lang]}|${MODEL}|${JSON.stringify(SETTINGS)}`
+    const voice = provider === 'windows' ? WINDOWS_VOICES[lang] : `${VOICES[lang]}|${MODEL}|${JSON.stringify(SETTINGS(lang))}`
     const hash = createHash('sha1').update(`${provider}|${voice}|${text}`).digest('hex').slice(0, 12)
     const ext = provider === 'windows' ? 'wav' : 'mp3'
     const raw = path.join(cache, `${scene.id}.${ext}`)

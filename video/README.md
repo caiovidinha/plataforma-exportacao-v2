@@ -29,7 +29,7 @@ $env:RENDER="true"; $env:API_INTERNAL_URL="http://localhost:4100"; npm run build
 ```
 
 ## Áudio
-- **Narração** — ElevenLabs, modelo `eleven_multilingual_v2`. Vozes: "Paulo" (PT, sotaque brasileiro) e "Eric" (EN);
+- **Narração** — ElevenLabs, modelo `eleven_multilingual_v2`. Vozes: "Will" (PT, brasileiro) e "Eric" (EN);
   troque com `ELEVENLABS_VOICE_PT` / `ELEVENLABS_VOICE_EN` (`npm run narrate:voices` lista as da conta). A chave vem de
   `ELEVEN_LABS` (ou `ELEVENLABS_API_KEY`) no `.env` da raiz ou de `video/`. O áudio original fica em
   [`narration-cache/`](narration-cache) (versionado: re-renderizar não gasta créditos); cada fala é normalizada a

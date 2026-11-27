@@ -1,8 +1,8 @@
 {
   "abertura": {
     "file": "audio/narration/en/abertura.mp3",
-    "seconds": 2.879,
-    "hash": "cc9786b1b0db"
+    "seconds": 5.433,
+    "hash": "bd4166834aa3"
   },
   "atores": {
     "file": "audio/narration/en/atores.mp3",
@@ -51,8 +51,8 @@
   },
   "notas": {
     "file": "audio/narration/en/notas.mp3",
-    "seconds": 7.477,
-    "hash": "20a1c60c83cc"
+    "seconds": 6.92,
+    "hash": "45b762292799"
   },
   "etapas": {
     "file": "audio/narration/en/etapas.mp3",
@@ -64,15 +64,10 @@
     "seconds": 5.433,
     "hash": "ce889d2fc66a"
   },
-  "conectores": {
-    "file": "audio/narration/en/conectores.mp3",
-    "seconds": 5.991,
-    "hash": "6bd8e5572a9b"
-  },
-  "precos": {
-    "file": "audio/narration/en/precos.mp3",
-    "seconds": 5.944,
-    "hash": "12b3c649e66d"
+  "parceiros": {
+    "file": "audio/narration/en/parceiros.mp3",
+    "seconds": 8.313,
+    "hash": "edd86e03bda1"
   },
   "encerramento": {
     "file": "audio/narration/en/encerramento.mp3",
