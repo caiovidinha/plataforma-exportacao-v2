@@ -1,4 +1,4 @@
-# Blueprint do Render (plano gratuito): API + Web. Passo a passo em docs/deploy-render.md.
+# Blueprint do Render (plano gratuito): só a API — o site fica na Vercel. Passo a passo em docs/deploy-render.md.
 # Banco: Postgres externo persistente (ex.: Neon) — o Postgres gratuito do Render expira em 30 dias.
 services:
   - type: web
@@ -30,9 +30,9 @@ services:
       - key: SECRETS_MASTER_KEY
         generateValue: true # 256 bits em base64
       - key: WEB_ORIGIN
-        sync: false # URL pública do site, ex.: https://amazon-trade-web.onrender.com
+        sync: false # URL pública do site, ex.: https://amazon-trade.vercel.app
       - key: PUBLIC_API_URL
-        sync: false # URL do site + /api, ex.: https://amazon-trade-web.onrender.com/api
+        sync: false # URL do site + /api, ex.: https://amazon-trade.vercel.app/api
       - key: INTEGRATION_WORKER_INTERVAL_MS
         value: '10000'
       # ---- e-mail (o plano gratuito bloqueia SMTP): troque para `brevo` quando tiver a chave ----
@@ -56,21 +56,3 @@ services:
         value: 'true'
       - key: SEED_DEMO_PASSWORD
         sync: false # 12+ caracteres: senha das contas admin@/ops@/compliance@/exportador@/importador@
-
-  - type: web
-    name: amazon-trade-web
-    runtime: node
-    plan: free
-    region: virginia
-    branch: feat/amazon-trade
-    autoDeployTrigger: commit
-    buildCommand: npm ci --include=dev && npm run build -w @amazon-trade/web
-    startCommand: npm run start -w @amazon-trade/web
-    healthCheckPath: /login
-    envVars:
-      - key: NODE_VERSION
-        value: '22'
-      - key: NEXT_TELEMETRY_DISABLED
-        value: '1'
-      - key: API_INTERNAL_URL
-        sync: false # URL pública da API, ex.: https://amazon-trade-api.onrender.com (lida no BUILD)

@@ -64,7 +64,7 @@ Todas as variáveis estão em [`.env.example`](.env.example). Em produção troq
 
 ## Deploy
 
-**Render + Neon (gratuito, recomendado):** [`docs/deploy-render.md`](docs/deploy-render.md). Alternativa em VM própria (Docker + HTTPS): [`docs/deploy.md`](docs/deploy.md); seed de produção idempotente com equipe, parceiros provisórios, chave de preço e tarifas.
+**Vercel (site) + Render (API) + Neon (banco), gratuito:** [`docs/deploy-render.md`](docs/deploy-render.md). Apresentação local acessível pela rede: `node scripts/apresentacao.mjs`. Alternativa em VM própria (Docker + HTTPS): [`docs/deploy.md`](docs/deploy.md); seed de produção idempotente com equipe, parceiros provisórios, chave de preço e tarifas.
 
 ## O que ainda depende de decisão externa
 
