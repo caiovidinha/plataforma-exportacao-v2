@@ -1,9 +1,19 @@
 # Blueprint do Render: as duas APIs (os sites ficam na Vercel). Passo a passo em docs/deploy-render.md.
 #   produção → branch `production`, plano Starter + disco, https://api.amazontrade.com.br
 #   staging  → branch `staging`, plano grátis (dorme sem uso), https://api-stg.amazontrade.com.br
-# Banco: Neon (US East), um banco para cada ambiente. Tudo na costa leste dos EUA, perto da Vercel (iad1).
+# Bancos: produção no Postgres do Render (sempre ligado, rede interna); staging no Neon grátis (dorme junto com a API).
+# Tudo na costa leste dos EUA, perto da Vercel (iad1).
 #
 # Variáveis com `sync: false` são preenchidas no painel e o Blueprint não as sobrescreve.
+databases:
+  # banco de PRODUÇÃO: sem acesso externo (só a API, pela rede interna do Render)
+  - name: amazon-trade-db
+    plan: basic-256mb
+    region: virginia
+    databaseName: amazon_trade
+    user: amazon_trade
+    ipAllowList: []
+
 services:
   # ------------------------------------------------------------------ PRODUÇÃO
   - type: web
@@ -34,7 +44,9 @@ services:
       - key: DB_DRIVER
         value: pg
       - key: DATABASE_URL
-        sync: false # connection string do banco de PRODUÇÃO no Neon
+        fromDatabase:
+          name: amazon-trade-db
+          property: connectionString # endereço interno (não sai da rede do Render)
       - key: STORAGE_DRIVER
         value: local
       - key: STORAGE_LOCAL_DIR
@@ -95,7 +107,7 @@ services:
       - key: DB_DRIVER
         value: pg
       - key: DATABASE_URL
-        sync: false # connection string do banco de STAGING no Neon
+        sync: false # connection string do Neon (com sslmode=require)
       # plano grátis não tem disco: arquivos ficam no banco
       - key: STORAGE_DRIVER
         value: db
