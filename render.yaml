@@ -1,17 +1,26 @@
-# Blueprint do Render (plano gratuito): só a API — o site fica na Vercel. Passo a passo em docs/deploy-render.md.
-# Banco: Postgres externo persistente (ex.: Neon) — o Postgres gratuito do Render expira em 30 dias.
+# Blueprint do Render: só a API (o site fica na Vercel), em https://api.amazontrade.com.br.
+# Plano Starter (pago, não dorme) + disco persistente para os documentos. Passo a passo em docs/deploy-render.md.
+# Banco: Postgres externo persistente (Neon, região US East — perto do Render Virginia e da Vercel iad1).
 services:
   - type: web
     name: amazon-trade-api
     runtime: node
-    plan: free
+    plan: starter
     region: virginia
     branch: feat/amazon-trade
     autoDeployTrigger: commit
     buildCommand: npm ci --include=dev && npm run build -w @amazon-trade/api
-    # plano gratuito não tem preDeploy/shell: o seed (idempotente) roda a cada partida
+    # migrações + seed (idempotente) a cada partida; fica no start (e não no preDeploy) porque o seed grava as fotos
+    # dos produtos de demonstração no disco, que só está montado na instância da API
     startCommand: cd apps/api && node dist/db/seed.js && node dist/server.js
     healthCheckPath: /health
+    domains:
+      - api.amazontrade.com.br
+    # documentos e imagens enviados (PDFs, fotos): disco com snapshot diário do Render
+    disk:
+      name: storage
+      mountPath: /var/data
+      sizeGB: 5
     envVars:
       - key: NODE_VERSION
         value: '22'
@@ -24,24 +33,28 @@ services:
       - key: DATABASE_URL
         sync: false # connection string do Neon (com sslmode=require)
       - key: STORAGE_DRIVER
-        value: db
+        value: local
+      - key: STORAGE_LOCAL_DIR
+        value: /var/data/storage
       - key: JWT_SECRET
         generateValue: true
       - key: SECRETS_MASTER_KEY
-        generateValue: true # 256 bits em base64
+        generateValue: true # 256 bits em base64 — guarde uma cópia: sem ela os segredos dos parceiros não abrem
+      # site (Vercel): vai nos links dos e-mails, no contrato e no CORS
       - key: WEB_ORIGIN
-        sync: false # URL pública do site, ex.: https://amazon-trade.vercel.app
+        value: https://amazontrade.com.br
+      # endereço público da API: imagens, links assinados de documentos e webhooks dos parceiros
       - key: PUBLIC_API_URL
-        sync: false # URL do site + /api, ex.: https://amazon-trade.vercel.app/api
+        value: https://api.amazontrade.com.br
       - key: INTEGRATION_WORKER_INTERVAL_MS
-        value: '10000'
-      # ---- e-mail (o plano gratuito bloqueia SMTP): troque para `brevo` quando tiver a chave ----
+        value: '5000'
+      # ---- e-mail: troque para `brevo` quando tiver a chave ----
       - key: MAIL_DRIVER
         value: console # os e-mails (com os links) aparecem nos logs
       - key: BREVO_API_KEY
         sync: false
       - key: MAIL_FROM
-        sync: false # ex.: Amazon Trade <voce@seudominio.com> (remetente validado no Brevo)
+        sync: false # ex.: Amazon Trade <nao-responda@amazontrade.com.br> (remetente validado no Brevo)
       # ---- identificação da TRADE no contrato ----
       - key: TRADE_LEGAL_NAME
         sync: false
@@ -49,7 +62,7 @@ services:
         sync: false
       - key: TRADE_ADDRESS
         sync: false
-      # ---- seed completo (igual ao ambiente local, com parceiros SIMULADOS) ----
+      # ---- seed completo (igual ao ambiente local, com parceiros SIMULADOS) — ver "Antes de ter clientes reais" ----
       - key: SEED_PROFILE
         value: full
       - key: ALLOW_SANDBOX
