@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { getStageDef, MAIN_FLOW, PARTNER_META, tr, type PartnerType } from '@amazon-trade/shared'
 import { Logo } from '@/components/brand/Logo'
+import { DemoLauncher } from '@/components/demo/DemoProvider'
 import { FlagSwitch } from '@/components/layout/FlagSwitch'
 import { LocaleSwitch } from '@/components/layout/LocaleSwitch'
 import { getT } from '@/lib/i18n-server'
@@ -69,6 +70,7 @@ export default function Landing() {
               <Logo tone="light" className="h-7 sm:h-[2.35cqw]" />
             </Link>
                         <div className="flex items-center gap-3 sm:gap-[1.1cqw]">
+              <DemoLauncher label={t('landing.demo')} className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/10 px-4 py-1.5 font-display text-xs font-medium text-white backdrop-blur transition-colors hover:bg-white/20 sm:gap-[0.5cqw] sm:px-[1.4cqw] sm:py-[0.55cqw] sm:text-[1cqw]" />
               <FlagSwitch />
               <Link href="/login" className={`inline-flex items-center gap-2 rounded-full ${LIME} px-4 py-1.5 font-display text-xs font-medium text-brand-950 transition-colors hover:bg-[#bde253] sm:gap-[0.5cqw] sm:px-[1.5cqw] sm:py-[0.6cqw] sm:text-[1cqw]`}>
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-950 sm:h-[0.45cqw] sm:w-[0.45cqw]" /> {t('landing.login')}

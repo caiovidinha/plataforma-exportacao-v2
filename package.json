@@ -8,6 +8,7 @@
     "dev": "concurrently -n api,web -c green,blue \"npm run dev -w @amazon-trade/api\" \"npm run dev -w @amazon-trade/web\"",
     "dev:api": "npm run dev -w @amazon-trade/api",
     "dev:web": "npm run dev -w @amazon-trade/web",
+    "dev:demo": "node scripts/dev-demo.mjs",
     "build": "npm run build -w @amazon-trade/api && npm run build -w @amazon-trade/web",
     "typecheck": "npm run typecheck -w @amazon-trade/shared && npm run typecheck -w @amazon-trade/api && npm run typecheck -w @amazon-trade/web",
     "test": "npm run test -w @amazon-trade/shared && npm run test -w @amazon-trade/api",

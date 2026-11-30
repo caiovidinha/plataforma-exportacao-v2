@@ -79,6 +79,8 @@ services:
         value: production
       - key: ALLOW_SANDBOX
         value: 'false'
+      - key: DEMO_MODE
+        value: 'false' # nunca em produção
       - key: SEED_ADMIN_EMAIL
         sync: false # seu e-mail de administrador
       - key: SEED_ADMIN_PASSWORD
@@ -129,6 +131,9 @@ services:
       - key: SEED_PROFILE
         value: full
       - key: ALLOW_SANDBOX
+        value: 'true'
+      # botão "Ver demonstração" no site (tour automático com as contas de demonstração)
+      - key: DEMO_MODE
         value: 'true'
       - key: SEED_DEMO_PASSWORD
         sync: false # 12+ caracteres: senha das contas admin@/ops@/compliance@/exportador@/importador@

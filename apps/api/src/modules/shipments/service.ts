@@ -17,6 +17,7 @@ import type { AppContext } from '../../context'
 import type { DbOrTx } from '../../db/client'
 import { companies, counters, orders, products, shipmentEvents, shipmentTasks, shipments } from '../../db/schema'
 import { audit } from '../../lib/audit'
+import { trackingCode } from '../../lib/crypto'
 import { conflict, forbidden, notFound, unprocessable } from '../../lib/errors'
 import { notifyCompany, notifyStaff } from '../../lib/notify'
 import type { AuthContext } from '../../plugins/auth'
@@ -57,7 +58,7 @@ export async function addEvent(
 /** Cria o embarque de um pedido confirmado e inicia o estágio NEGÓCIO (dispara pedidos aos parceiros). */
 export async function createShipmentForOrder(ctx: AppContext, tx: DbOrTx, order: typeof orders.$inferSelect) {
   const number = await nextNumber(tx, 'shipment', 'SH', ctx.now())
-  const [shipment] = await tx.insert(shipments).values({ number, orderId: order.id, stage: 'NEGOCIO', stageEnteredAt: ctx.now() }).returning()
+  const [shipment] = await tx.insert(shipments).values({ number, trackingCode: trackingCode(), orderId: order.id, stage: 'NEGOCIO', stageEnteredAt: ctx.now() }).returning()
   const rows = MAIN_FLOW.flatMap((stage) =>
     getStageDef(stage).tasks.map((t) => ({ shipmentId: shipment!.id, stage, key: t.key, partnerType: t.partner ?? null, actor: t.actor, required: t.required })),
   )
@@ -270,6 +271,7 @@ export async function getShipmentDto(ctx: AppContext, id: string): Promise<Shipm
   return {
     id: s.id,
     number: s.number,
+    trackingCode: s.trackingCode,
     orderId: o.id,
     orderNumber: o.number,
     status: s.status,

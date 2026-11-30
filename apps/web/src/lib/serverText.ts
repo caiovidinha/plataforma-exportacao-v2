@@ -52,6 +52,10 @@ export function useEventText() {
           return data.kind ? t('event.INVOICE_REGISTERED', { kind: enumLabel('invoiceKind', data.kind) }) : e.message
         case 'INVOICE_CANCELLED':
           return t('event.INVOICE_CANCELLED')
+        case 'TRACKING_UPDATE': {
+          const status = (e.data as { status?: string }).status
+          return status ? t('event.TRACKING_UPDATE', { status: enumLabel('trackStatus', status) }) : e.message
+        }
         case 'SHIPMENT_CREATED':
           return t('event.SHIPMENT_CREATED')
         case 'SHIPMENT_COMPLETED':

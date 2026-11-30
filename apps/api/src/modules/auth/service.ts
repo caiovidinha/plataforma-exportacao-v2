@@ -265,3 +265,11 @@ export async function removeMember(ctx: AppContext, auth: AuthContext, userId: s
   await ctx.db.delete(companyMembers).where(eq(companyMembers.id, m.id))
   await audit(ctx.db, { actorUserId: auth.user.id, companyId: auth.company.id, action: 'team.remove', entityType: 'user', entityId: userId })
 }
+
+/** Abre sessão sem senha — usado SÓ pelo modo demonstração (contas de demo, DEMO_MODE=true). */
+export async function startDemoSession(ctx: AppContext, userId: string, meta: RequestMeta) {
+  await ctx.db.update(users).set({ lastLoginAt: ctx.now() }).where(eq(users.id, userId))
+  const session = await issueSession(ctx, userId, null, meta)
+  await audit(ctx.db, { actorUserId: userId, action: 'auth.demo_session', ip: meta.ip })
+  return { userId, ...session }
+}

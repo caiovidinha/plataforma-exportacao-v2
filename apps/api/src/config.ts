@@ -40,6 +40,11 @@ const envSchema = z.object({
   INTEGRATION_WORKER_ENABLED: bool.default(true),
   /** Libera o parceiro SANDBOX (simulado) mesmo com NODE_ENV=production — só para ambientes de demonstração/teste. */
   ALLOW_SANDBOX: bool.default(false),
+  /**
+   * Modo demonstração (só staging): botão "Ver demonstração" no site, sessões de demo para as contas
+   * exportador@demo.local / importador@demo.local e parceiros de demonstração. NUNCA ligar em produção.
+   */
+  DEMO_MODE: bool.default(false),
   INTEGRATION_WORKER_INTERVAL_MS: z.coerce.number().int().min(100).default(3000),
   COOKIE_SECURE: bool.optional(),
   ACCESS_TOKEN_TTL_SEC: z.coerce.number().int().default(15 * 60),

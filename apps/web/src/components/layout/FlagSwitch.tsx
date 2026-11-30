@@ -26,6 +26,8 @@ const ES = (
   </svg>
 )
 
+export const FLAGS = { pt: BR, en: US, es: ES }
+
 export function FlagSwitch({ className }: { className?: string }) {
   const locale = useLocale()
   const set = useSetLocale()

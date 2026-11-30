@@ -1,5 +1,5 @@
 'use client'
-import { AlertTriangle, CheckCircle2, Circle, Clock, Download, FlaskConical, Upload } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Circle, Clock, Copy, Download, FlaskConical, Upload } from 'lucide-react'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -49,17 +49,40 @@ function StageStepper({ shipment }: { shipment: ShipmentDto }) {
   )
 }
 
+function TrackingCode({ code }: { code: string }) {
+  const t = useT()
+  return (
+    <div className="mb-4 rounded-xl border border-brand-100 bg-brand-50/60 p-3" data-demo="tracking-code">
+      <p className="text-xs font-medium text-ink-500">{t('shipment.trackingCode')}</p>
+      <div className="mt-1 flex items-center gap-2">
+        <span className="font-mono text-lg font-semibold tracking-wider text-brand-800">{code}</span>
+        <button
+          type="button"
+          className="rounded p-1.5 text-ink-500 hover:bg-white hover:text-brand-700"
+          aria-label={t('shipment.trackingCode.copied')}
+          onClick={() => navigator.clipboard?.writeText(code).then(() => toast.success(t('shipment.trackingCode.copied')), () => undefined)}
+        >
+          <Copy className="h-4 w-4" />
+        </button>
+      </div>
+      <p className="mt-1 text-xs text-ink-500">{t('shipment.trackingCode.hint')}</p>
+    </div>
+  )
+}
+
 function Tracking({ shipment }: { shipment: ShipmentDto }) {
   const t = useT()
   const locale = useIntlLocale()
+  const enumLabel = useEnumLabel()
   const tr = shipment.tracking
   const has = Object.keys(tr).length > 0
   return (
     <Section title={t('shipment.tracking')}>
+      {shipment.trackingCode && <TrackingCode code={shipment.trackingCode} />}
       {has ? (
         <Dl
           items={[
-            { label: t('shipment.tracking.status'), value: tr.status },
+            { label: t('shipment.tracking.status'), value: tr.status ? enumLabel('trackStatus', tr.status) : undefined },
             { label: t('shipment.tracking.vessel'), value: [tr.vesselName, tr.voyage].filter(Boolean).join(' · ') || undefined },
             { label: t('shipment.tracking.containers'), value: tr.containerNumbers?.join(', ') },
             { label: t('shipment.tracking.bl'), value: tr.blNumber },
@@ -101,7 +124,7 @@ function Tasks({ shipment, viewer }: { shipment: ShipmentDto; viewer: ShipmentVi
                   const def = STAGE_DEFS.find((s) => s.stage === stage)?.tasks.find((d) => d.key === task.key)
                   const actionable = current && canAct(task.actor) && task.status !== 'DONE' && shipment.status !== 'COMPLETED'
                   return (
-                    <li key={task.id} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
+                    <li key={task.id} data-demo-task={`${stage}:${task.key}`} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
                       {task.status === 'DONE' ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" /> : task.status === 'BLOCKED' ? <AlertTriangle className="h-4 w-4 shrink-0 text-red-500" /> : <Circle className="h-4 w-4 shrink-0 text-ink-300" />}
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium text-ink-900">{def ? tl(def.title) : task.title}</p>
@@ -168,7 +191,7 @@ function Documents({ shipmentId, viewer }: { shipmentId: string; viewer: Shipmen
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-ink-900">{enumLabel('shipDoc', d.type)}</p>
                 <p className="truncate text-xs text-ink-500">
-                  {d.fileName} · {fmtBytes(d.sizeBytes)} · {fmtDate(d.createdAt, locale)} · {d.partnerType ? enumLabel('partner', d.partnerType) : enumLabel('source', d.source)}
+                  <span data-demo-hide={/provis/i.test(d.fileName) || undefined}>{d.fileName} · </span>{fmtBytes(d.sizeBytes)} · {fmtDate(d.createdAt, locale)} · {d.partnerType ? enumLabel('partner', d.partnerType) : enumLabel('source', d.source)}
                 </p>
               </div>
               <button className="rounded p-1.5 text-ink-500 hover:bg-ink-100" aria-label={t('common.download')} onClick={() => openFile(`/shipments/${shipmentId}/documents/${d.id}/download`, d.fileName)}>
@@ -195,7 +218,7 @@ function Timeline({ shipmentId }: { shipmentId: string }) {
       ) : (
         <ol className="relative space-y-4 border-l border-ink-200 pl-5">
           {data.map((e) => (
-            <li key={e.id} className="relative">
+            <li key={e.id} className="relative" data-demo-hide={(e.data as { fiscalStatus?: string }).fiscalStatus === 'PROVISIONAL' || undefined}>
               <span className={cn('absolute -left-[25px] top-1 h-2.5 w-2.5 rounded-full ring-4 ring-white', e.source === 'PARTNER' ? 'bg-sky-500' : e.source === 'SYSTEM' ? 'bg-amber-500' : 'bg-brand-600')} />
               <p className="text-sm text-ink-900">{eventText(e)}</p>
               <p className="mt-0.5 text-xs text-ink-500">

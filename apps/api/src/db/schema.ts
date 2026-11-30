@@ -311,6 +311,8 @@ export const contracts = pgTable('contracts', {
 export const shipments = pgTable('shipments', {
   id: id(),
   number: text('number').notNull().unique(),
+  /** Código público de rastreio (app de acompanhamento): quem tem o código vê etapas e datas, sem valores nem documentos. */
+  trackingCode: text('tracking_code').unique(),
   orderId: uuid('order_id').notNull().unique().references(() => orders.id),
   status: text('status').$type<ShipmentStatus>().notNull().default('IN_PROGRESS'),
   stage: text('stage').$type<ShipmentStage>().notNull().default('NEGOCIO'),

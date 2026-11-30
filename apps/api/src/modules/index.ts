@@ -11,6 +11,8 @@ import { notificationRoutes } from './notifications/routes'
 import { orderRoutes } from './orders/routes'
 import { pricingAdminRoutes } from './pricing/routes'
 import { shipmentRoutes } from './shipments/routes'
+import { trackingRoutes } from './tracking/routes'
+import { demoRoutes } from './demo/routes'
 import { simulationRoutes } from './simulations/routes'
 
 /** Registro central de módulos de domínio (cada fase acrescenta o seu). */
@@ -29,4 +31,6 @@ export async function registerModules(app: FastifyInstance) {
   await app.register(integrationAdminRoutes)
   await app.register(webhookRoutes)
   await app.register(partnerActionRoutes)
+  await app.register(trackingRoutes)
+  await app.register(demoRoutes)
 }

@@ -103,3 +103,12 @@
     scrollbar-width: thin;
   }
 }
+
+/* modo demonstração: clique do cursor */
+@keyframes demo-ripple {
+  0% { transform: scale(0.3); opacity: 0.9; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.demo-ripple { animation: demo-ripple 0.6s ease-out; }
+html[data-demo] [data-demo-hide],
+html[data-demo] .demo-hide { display: none !important; }

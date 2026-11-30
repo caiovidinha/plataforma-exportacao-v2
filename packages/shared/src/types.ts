@@ -197,6 +197,8 @@ export interface ShipmentTrackingDto {
 export interface ShipmentDto {
   id: string
   number: string
+  /** Código público de rastreio (AT-XXXX-XXXX). */
+  trackingCode: string | null
   orderId: string
   orderNumber: string
   status: ShipmentStatus
@@ -368,4 +370,41 @@ export interface InvoiceDto {
   /** Documento (PDF) do embarque com a DANFE / DANFE provisória. */
   documentId: string | null
   createdAt: string
+}
+
+// ---------------------------------------------------------------- rastreio (app de acompanhamento)
+export type TrackingStageState = 'done' | 'current' | 'upcoming'
+
+/** Visão de rastreio de um embarque, já traduzida no idioma pedido. Sem valores, empresas (no acesso público) nem documentos. */
+export interface TrackingDto {
+  code: string
+  number: string
+  status: ShipmentStatus
+  stage: ShipmentStage
+  stageTitle: string
+  product: string
+  quantityKg: number
+  incoterm: Incoterm
+  origin: { code: string; name: string; country: string }
+  destination: { code: string; name: string; country: string }
+  /** Só para participantes autenticados. */
+  exporter?: string
+  importer?: string
+  /** Só para participantes autenticados (id para documentos). */
+  shipmentId?: string
+  progress: number
+  stages: {
+    stage: ShipmentStage
+    title: string
+    description: string
+    state: TrackingStageState
+    enteredAt: string | null
+    completedAt: string | null
+    tasks: { key: string; title: string; done: boolean; completedAt: string | null }[]
+  }[]
+  vessel: { name?: string; voyage?: string; containers?: string[]; bl?: string; etd?: string; eta?: string; status?: string; statusLabel?: string }
+  events: { id: string; at: string; title: string; kind: 'stage' | 'task' | 'tracking' | 'document' | 'shipment' }[]
+  createdAt: string
+  updatedAt: string
+  completedAt: string | null
 }

@@ -54,3 +54,19 @@ export function redact<T>(value: T, depth = 0): T {
   return value
 }
 const maskString = (s: string) => (s.length <= 4 ? '****' : `${s.slice(0, 2)}***${s.slice(-2)}`)
+
+/** Alfabeto sem caracteres ambíguos (0/O, 1/I/L) para códigos digitados por pessoas. */
+const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
+
+/** Código de rastreio público: AT-XXXX-XXXX (31^8 ≈ 8,5×10^11 combinações). */
+export function trackingCode(): string {
+  const bytes = randomBytes(8)
+  const chars = [...bytes].map((b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('')
+  return `AT-${chars.slice(0, 4)}-${chars.slice(4)}`
+}
+
+/** Normaliza o que a pessoa digitou ("at 7k2m9qx4", "AT-7K2M-9QX4") para o formato salvo; null se não parecer um código. */
+export function normalizeTrackingCode(input: string): string | null {
+  const raw = input.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^AT/, '')
+  return raw.length === 8 ? `AT-${raw.slice(0, 4)}-${raw.slice(4)}` : null
+}

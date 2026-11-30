@@ -4,14 +4,32 @@
     {
       "name": "api",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "-w", "@amazon-trade/api"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "@amazon-trade/api"
+      ],
       "port": 4000
     },
     {
       "name": "web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "-w", "@amazon-trade/web"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "@amazon-trade/web"
+      ],
       "port": 3000
+    },
+    {
+      "name": "demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/dev-demo.mjs"
+      ],
+      "port": 3200
     }
   ]
 }

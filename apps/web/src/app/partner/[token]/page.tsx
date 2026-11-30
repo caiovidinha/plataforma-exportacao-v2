@@ -2,19 +2,19 @@
 import { CheckCircle2, Circle, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import toast from 'react-hot-toast'
-import { SHIPMENT_DOCUMENT_TYPES, type TaskStatus } from '@amazon-trade/shared'
+import { getStageDef, SHIPMENT_DOCUMENT_TYPES, STAGE_DEFS, type ShipmentStage, type TaskStatus } from '@amazon-trade/shared'
 import { Logo } from '@/components/brand/Logo'
 import { LocaleSwitch } from '@/components/layout/LocaleSwitch'
 import { Field, Input, Select, Textarea } from '@/components/ui/form'
 import { Alert, Badge, Button, Dl, PageLoader, Section, StatusBadge } from '@/components/ui/primitives'
 import { api, ApiError } from '@/lib/api'
 import { fmtKg, portName } from '@/lib/format'
-import { useEnumLabel, useIntlLocale, useT } from '@/lib/i18n'
+import { useEnumLabel, useIntlLocale, useL, useT } from '@/lib/i18n'
 import { useGet, useSend } from '@/lib/query'
 
 interface Target {
   partner: { name: string; type: string }
-  shipment: { number: string; stageTitle: string; status: string; product: string; quantityKg: number; incoterm: string; originPort: string; destinationPort: string }
+  shipment: { number: string; stage: ShipmentStage; stageTitle: string; status: string; product: string; quantityKg: number; incoterm: string; originPort: string; destinationPort: string }
   tasks: { key: string; title: string; status: TaskStatus; focus: boolean }[]
   expiresAt: string
 }
@@ -23,6 +23,11 @@ interface Target {
 export default function PartnerPortal({ params }: { params: { token: string } }) {
   const t = useT()
   const enumLabel = useEnumLabel()
+  const tl = useL()
+  const taskTitle = (key: string, fallback: string) => {
+    const def = STAGE_DEFS.flatMap((s) => s.tasks).find((x) => x.key === key)
+    return def ? tl(def.title) : fallback
+  }
   const locale = useIntlLocale()
   const path = `/partner-actions/${params.token}`
   const { data, isLoading, error } = useGet<Target>(path, { staleTime: 0 })
@@ -63,7 +68,7 @@ export default function PartnerPortal({ params }: { params: { token: string } })
             <Section title={t('portal.shipment')} actions={<StatusBadge group="shipment" value={data.shipment.status} />}>
               <Dl items={[
                 { label: t('shipments.number'), value: data.shipment.number },
-                { label: t('portal.stage'), value: data.shipment.stageTitle },
+                { label: t('portal.stage'), value: data.shipment.stage ? tl(getStageDef(data.shipment.stage).title) : data.shipment.stageTitle },
                 { label: t('orders.product'), value: data.shipment.product },
                 { label: t('orders.quantity'), value: fmtKg(data.shipment.quantityKg, locale) },
                 { label: t('orders.route'), value: `${portName(data.shipment.originPort)} → ${portName(data.shipment.destinationPort)}` },
@@ -75,9 +80,9 @@ export default function PartnerPortal({ params }: { params: { token: string } })
             <Section title={t('portal.tasks')}>
               <ul className="divide-y divide-ink-100">
                 {data.tasks.map((task) => (
-                  <li key={task.key} className="flex flex-wrap items-center gap-3 py-3">
+                  <li key={task.key} data-demo-task={task.key} className="flex flex-wrap items-center gap-3 py-3">
                     {task.status === 'DONE' ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <Circle className="h-4 w-4 text-ink-300" />}
-                    <div className="min-w-0 flex-1"><p className="text-sm font-medium text-ink-900">{task.title} {task.focus && <Badge tone="brand">{t('portal.requested')}</Badge>}</p></div>
+                    <div className="min-w-0 flex-1"><p className="text-sm font-medium text-ink-900">{taskTitle(task.key, task.title)} {task.focus && <Badge tone="brand">{t('portal.requested')}</Badge>}</p></div>
                     <StatusBadge group="task" value={task.status} />
                     {task.status !== 'DONE' && (
                       <div className="flex gap-1.5">

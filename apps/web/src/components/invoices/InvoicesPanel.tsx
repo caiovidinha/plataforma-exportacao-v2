@@ -54,7 +54,7 @@ export function InvoicesPanel({ shipmentId, canEdit }: { shipmentId: string; can
   return (
     <Section
       title={t('invoices.title')}
-      description={t('invoices.subtitle')}
+      description={<span data-demo-hide>{t('invoices.subtitle')}</span>}
       actions={canEdit && (
         <div className="flex gap-2">
           {!hasPlatformNfe && <Button size="sm" onClick={() => { setIssueError(null); setIssueOpen(true) }}>{t('invoices.issue')}</Button>}
@@ -74,12 +74,12 @@ export function InvoicesPanel({ shipmentId, canEdit }: { shipmentId: string; can
                 </p>
                 <p className="text-xs text-ink-500">{fmtDate(i.issueDate, locale)}{i.notes && ` · ${i.notes}`}</p>
                 {i.fiscalStatus && (
-                  <p className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <p className="mt-1 flex flex-wrap items-center gap-1.5" data-demo-hide>
                     <Badge tone={i.fiscalStatus === 'AUTHORIZED' ? 'green' : i.fiscalStatus === 'REJECTED' ? 'red' : 'amber'}>{t(`invoices.fiscal.${i.fiscalStatus}` as never)}</Badge>
                     {i.protocol && <span className="text-[11px] text-ink-500">{t('invoices.protocol')}: {i.protocol}</span>}
                   </p>
                 )}
-                {i.fiscalStatus && i.fiscalStatus !== 'AUTHORIZED' && <p className="mt-0.5 text-[11px] text-ink-500">{i.fiscalStatus === 'PROVISIONAL' ? t('invoices.fiscal.provisionalHint') : i.fiscalMessage}</p>}
+                {i.fiscalStatus && i.fiscalStatus !== 'AUTHORIZED' && <p className="mt-0.5 text-[11px] text-ink-500" data-demo-hide>{i.fiscalStatus === 'PROVISIONAL' ? t('invoices.fiscal.provisionalHint') : i.fiscalMessage}</p>}
                 {i.accessKey && <p className="mt-0.5 break-all font-mono text-[11px] text-ink-400">{i.accessKey}</p>}
               </div>
               <span className="text-sm font-medium tabular-nums text-ink-900">{fmtMoney(i.amount, i.currency, locale)}</span>
@@ -119,7 +119,7 @@ export function InvoicesPanel({ shipmentId, canEdit }: { shipmentId: string; can
         <div className="space-y-4">
           <p className="text-sm text-ink-600">{t('invoices.issue.help')}</p>
           <Field label={t('invoices.cfop')}><Select value={cfop} onChange={(e) => setCfop(e.target.value as '7101' | '7102')} options={(['7101', '7102'] as const).map((c) => ({ value: c, label: t(`invoices.cfop.${c}` as never) }))} /></Field>
-          <Alert tone={fiscal?.willIssue === 'UNAVAILABLE' ? 'error' : fiscal?.willIssue === 'SEFAZ' ? 'info' : 'warn'}>
+          <Alert className={fiscal?.willIssue === 'UNAVAILABLE' ? undefined : 'demo-hide'} tone={fiscal?.willIssue === 'UNAVAILABLE' ? 'error' : fiscal?.willIssue === 'SEFAZ' ? 'info' : 'warn'}>
             {fiscal?.willIssue === 'UNAVAILABLE' ? t('invoices.issue.unavailable') : fiscal?.willIssue === 'SEFAZ' ? t('invoices.issue.sefazNotice') : t('invoices.issue.provisionalNotice')}
           </Alert>
           {issueError && <Alert tone="error">{issueError}</Alert>}

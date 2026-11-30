@@ -54,6 +54,24 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
     return { ok: true }
   })
 
+  // ---- tokens para o app (sem cookies): o app guarda o refresh token no armazenamento seguro do aparelho ----
+  const refreshBody = z.object({ refreshToken: z.string().min(20).max(200) })
+
+  app.post('/auth/token', { config: strict, schema: { body: loginInputSchema, tags: ['auth'] } }, async (req) => {
+    const session = await service.login(ctx, req.body.email, req.body.password, meta(req))
+    return { userId: session.userId, accessToken: session.access, refreshToken: session.refresh, expiresIn: ctx.config.ACCESS_TOKEN_TTL_SEC }
+  })
+
+  app.post('/auth/token/refresh', { config: strict, schema: { body: refreshBody, tags: ['auth'] } }, async (req) => {
+    const session = await service.refreshSession(ctx, req.body.refreshToken, meta(req))
+    return { userId: session.userId, accessToken: session.access, refreshToken: session.refresh, expiresIn: ctx.config.ACCESS_TOKEN_TTL_SEC }
+  })
+
+  app.post('/auth/token/revoke', { schema: { body: refreshBody, tags: ['auth'] } }, async (req) => {
+    await service.logout(ctx, req.body.refreshToken)
+    return { ok: true }
+  })
+
   app.get('/auth/me', { preHandler: requireAuth, schema: { tags: ['auth'] } }, async (req) => service.toSessionUser(req.auth!))
 
   app.post('/auth/verify-email', { config: strict, schema: { body: verifyEmailSchema, tags: ['auth'] } }, async (req) => {

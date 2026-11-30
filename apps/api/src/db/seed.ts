@@ -11,6 +11,7 @@ import type { AuthContext } from '../plugins/auth'
 import { sampleSectionData } from './demo-data'
 import { SAMPLE_TARIFFS } from './sample-tariffs'
 import { companies, companyMembers, companySections, partnerIntegrations, partners, pricingConfig, products, tariffs, users } from './schema'
+import { ensureDemoWorld } from '../modules/demo/service'
 
 /**
  * SEED idempotente (pode rodar a cada deploy).
@@ -215,6 +216,10 @@ try {
   await seedSandboxPartners(ctx)
   await seedCorePartners(ctx)
   if (wantsFull()) await seedDemo(ctx)
+  if (ctx.config.DEMO_MODE && wantsFull()) {
+    await ensureDemoWorld(ctx)
+    console.log('[seed] modo demonstração: parceiros de demonstração ativos, sandbox desativado')
+  }
   console.log('[seed] concluído')
 } finally {
   await ctx.close()
