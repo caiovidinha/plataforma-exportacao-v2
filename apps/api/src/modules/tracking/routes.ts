@@ -3,6 +3,9 @@ import { z } from 'zod'
 import { LOCALES, type Locale } from '@amazon-trade/shared'
 import { forbidden, notFound } from '../../lib/errors'
 import { requireAuth } from '../../plugins/auth'
+import { and, eq } from 'drizzle-orm'
+import { shipmentDocuments } from '../../db/schema'
+import { createSignedFileUrl } from '../files/service'
 import { listShipmentDocuments } from '../shipments/documents'
 import { canAccessShipment } from '../shipments/service'
 import { buildTracking, docLabel, myTracking, trackByCode } from './service'
@@ -45,6 +48,22 @@ export const trackingRoutes: FastifyPluginAsyncZod = async (app) => {
         createdAt: d.createdAt,
       }))
       return { ...tracking, documents }
+    },
+  )
+
+  /** Link curto (5 min) para o app abrir o PDF no navegador do aparelho, sem enviar o token de acesso. */
+  app.post(
+    '/track/shipments/:id/documents/:docId/link',
+    { preHandler: requireAuth, schema: { params: z.object({ id: z.uuid(), docId: z.uuid() }), tags: ['tracking'] } },
+    async (req) => {
+      if (!(await canAccessShipment(ctx, req.auth!, req.params.id))) throw notFound('shipment_not_found')
+      const [doc] = await ctx.db
+        .select({ fileId: shipmentDocuments.fileId })
+        .from(shipmentDocuments)
+        .where(and(eq(shipmentDocuments.id, req.params.docId), eq(shipmentDocuments.shipmentId, req.params.id)))
+        .limit(1)
+      if (!doc) throw notFound('document_not_found')
+      return { url: await createSignedFileUrl(ctx, doc.fileId, 300, 'app') }
     },
   )
 }

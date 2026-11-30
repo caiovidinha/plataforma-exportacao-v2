@@ -119,7 +119,12 @@ describe('rastreio', () => {
     expect(mine.length).toBe(1)
     expect(mine.every((m) => m.importer)).toBe(true)
     const detail = (await get(`/track/shipments/${shipmentId}?lang=pt`, { authorization: `Bearer ${accessToken}` })).json()
-    expect(detail.documents.find((d: { type: string }) => d.type === 'DU_E').label).toBe('DU-E (declaração de exportação)')
+    const due = detail.documents.find((d: { type: string }) => d.type === 'DU_E')
+    expect(due.label).toBe('DU-E (declaração de exportação)')
+    const link = (await post(`/track/shipments/${shipmentId}/documents/${due.id}/link`, {}, { authorization: `Bearer ${accessToken}` })).json()
+    const pdf = await get(new URL(link.url).pathname.replace(/^\/api/, ''))
+    expect(pdf.statusCode).toBe(200)
+    expect(pdf.headers['content-type']).toMatch(/pdf/)
 
     const refreshed = await post('/auth/token/refresh', { refreshToken })
     expect(refreshed.statusCode).toBe(200)

@@ -32,6 +32,8 @@ export async function buildApp(ctx: AppContext, opts: BuildAppOptions = {}) {
   const app = Fastify({
     trustProxy: true,
     bodyLimit: 2 * 1024 * 1024,
+    // links assinados (JWT) e tokens do portal passam do padrão de 100 caracteres por parâmetro
+    maxParamLength: 1000,
     logger: opts.logger === false
       ? false
       : {

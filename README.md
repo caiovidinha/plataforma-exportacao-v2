@@ -9,6 +9,8 @@ apps/api         API Fastify + Drizzle (PostgreSQL ou PGlite embarcado)
 apps/web         Next.js 14 (landing verde #1b6145 · app neutro) — consome a API, sem mocks
 packages/shared  Enums, schemas zod, definição do cadastro, registro de requisitos, etapas, preços
 tools/docs       Gerador do guia de parceiros (Markdown + .docx)
+mobile/          App de rastreio iOS/Android (Expo) — pasta isolada, veja mobile/README.md
+video/           Vídeos de demonstração (Remotion) — pasta isolada
 docs/            Guia de parceiros, arquitetura de integrações, OpenAPI
 ```
 
@@ -48,12 +50,15 @@ Em produção o seed só cria o administrador se `SEED_ADMIN_EMAIL` e `SEED_ADMI
 3. No **backoffice** (`/admin/shipments/:id`) use *Simular parceiros (sandbox)* para avançar etapas; veja a fila, os logs e os dados compartilhados.
 4. Crie uma conta nova para ver o **cadastro extenso**, enviar para análise e aprovar em *Compliance*.
 
+**Modo demonstração** (staging, `DEMO_MODE=true`): o botão *Ver demonstração* na página inicial (ou `/?demo`) roda sozinho o fluxo completo com explicações em pt/en/es — catálogo, simulação, pedido, contrato, emissão da NF-e, parceiros, portal do parceiro, porto, acompanhamento do importador, pagamento e código de rastreio. Localmente: `npm run dev:demo` → http://localhost:3200/?demo.
+
 ## Comandos úteis
 
 | Comando | O que faz |
 |---|---|
 | `npm run typecheck` | Tipos em shared, api e web |
 | `npm test` | Testes (vitest + PGlite em memória) |
+| `npm run dev:demo` | Cópia local do staging com o modo demonstração (API 4200, site 3200, banco em .data/demo-dev) |
 | `npm run docs:generate` | Gera `docs/parceiros/guia-integracao-parceiros.{md,docx}` |
 | `npm run openapi -w @amazon-trade/api` | Atualiza `docs/openapi.json` |
 | `npm run db:generate -w @amazon-trade/api` | Nova migration após mudar `db/schema.ts` |
