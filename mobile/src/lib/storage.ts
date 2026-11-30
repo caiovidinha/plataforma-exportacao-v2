@@ -21,30 +21,3 @@ export const storage = {
     return SecureStore.deleteItemAsync(key)
   },
 }
-
-export interface SavedShipment {
-  code: string
-  number: string
-  product: string
-  stageTitle: string
-  status: string
-}
-
-const SAVED = 'saved_shipments'
-
-export async function listSaved(): Promise<SavedShipment[]> {
-  try {
-    return JSON.parse((await storage.get(SAVED)) ?? '[]') as SavedShipment[]
-  } catch {
-    return []
-  }
-}
-
-export async function saveShipment(s: SavedShipment) {
-  const list = (await listSaved()).filter((x) => x.code !== s.code)
-  await storage.set(SAVED, JSON.stringify([s, ...list].slice(0, 12)))
-}
-
-export async function removeSaved(code: string) {
-  await storage.set(SAVED, JSON.stringify((await listSaved()).filter((x) => x.code !== code)))
-}

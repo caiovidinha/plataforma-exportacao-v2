@@ -1,12 +1,23 @@
 import { Stack } from 'expo-router'
+import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
+import { useEffect } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { SessionProvider } from '@/lib/api'
+import { SessionProvider, useSession } from '@/lib/api'
 import { I18nProvider, useI18n } from '@/lib/i18n'
 import { colors } from '@/lib/theme'
 
+// a abertura (logo oficial) fica na tela até sabermos se há sessão salva
+void SplashScreen.preventAutoHideAsync()
+
+/** Login obrigatório: sem sessão, só a tela de login existe; com sessão, só os embarques. */
 function Screens() {
   const { t } = useI18n()
+  const { ready, signedIn } = useSession()
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync()
+  }, [ready])
+  if (!ready) return null
   return (
     <Stack
       screenOptions={{
@@ -17,11 +28,13 @@ function Screens() {
         contentStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="track/[code]" options={{ title: '' }} />
-      <Stack.Screen name="login" options={{ title: t('login.title'), presentation: 'modal' }} />
-      <Stack.Screen name="shipments/index" options={{ title: t('mine.title') }} />
-      <Stack.Screen name="shipments/[id]" options={{ title: '' }} />
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="shipments/[id]" options={{ title: '' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="login" options={{ headerShown: false }} />
+      </Stack.Protected>
     </Stack>
   )
 }

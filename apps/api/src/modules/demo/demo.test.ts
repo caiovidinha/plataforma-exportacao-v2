@@ -90,24 +90,33 @@ describe('modo demonstração', () => {
 })
 
 describe('rastreio', () => {
-  it('mostra o andamento pelo código, sem empresas, em qualquer idioma e formato digitado', async () => {
+  it('exige login: o código só encontra embarques da própria empresa', async () => {
     const s = (await get(`/shipments/${shipmentId}`, importer.h)).json() as ShipmentDto
     expect(s.trackingCode).toMatch(/^AT-[2-9A-Z]{4}-[2-9A-Z]{4}$/)
-    const loose = s.trackingCode!.toLowerCase().replace(/-/g, ' ')
-    const pub = await get(`/public/track/${encodeURIComponent(loose)}?lang=en`)
-    expect(pub.statusCode).toBe(200)
-    const tr = pub.json() as TrackingDto
+    const loose = encodeURIComponent(s.trackingCode!.toLowerCase().replace(/-/g, ' '))
+
+    // sem login: não existe rastreio público
+    expect((await get(`/public/track/${loose}`)).statusCode).toBe(404)
+    expect((await get(`/track/code/${loose}`)).statusCode).toBe(401)
+
+    // participante: vê tudo, em qualquer idioma e formato digitado
+    const res = await get(`/track/code/${loose}?lang=en`, importer.h)
+    expect(res.statusCode).toBe(200)
+    const tr = res.json() as TrackingDto
     expect(tr.number).toBe(s.number)
-    expect(tr.exporter).toBeUndefined()
-    expect(tr.shipmentId).toBeUndefined()
+    expect(tr.shipmentId).toBe(shipmentId)
+    expect(tr.importer).toBeTruthy()
     expect(tr.progress).toBe(100)
     expect(tr.stages.map((x) => x.state)).toEqual(['done', 'done', 'done', 'done', 'done'])
     expect(tr.stages[0]!.title).toBe('Deal')
     expect(tr.events.some((e) => e.title === 'Document available: Bill of Lading (BL)')).toBe(true)
     expect(tr.vessel).toMatchObject({ name: 'MV RIO TAPAJÓS', statusLabel: 'Arrived at destination port' })
 
-    expect((await get('/public/track/AT-ZZZZ-ZZZZ')).statusCode).toBe(404)
-    expect((await get('/public/track/nao-e-codigo')).statusCode).toBe(404)
+    // outra empresa: mesmo 404 de código inexistente
+    const outsider = await createActor(t, { type: 'IMPORTER', approved: true })
+    expect((await get(`/track/code/${loose}`, outsider.h)).statusCode).toBe(404)
+    expect((await get('/track/code/AT-ZZZZ-ZZZZ', importer.h)).statusCode).toBe(404)
+    expect((await get('/track/code/nao-e-codigo', importer.h)).statusCode).toBe(404)
   })
 
   it('lista os embarques da empresa no app (token) com documentos', async () => {

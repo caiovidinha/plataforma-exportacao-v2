@@ -1,15 +1,20 @@
 # Amazon Trade — app de rastreio (iOS e Android)
 
-App **só de acompanhamento** da exportação, com as mesmas etapas da plataforma
+App nativo **só de acompanhamento** da exportação, com as mesmas etapas da plataforma
 (Negócio → Mercadoria pronta → Mercadoria no porto → Mercadoria liberada → Pagamento).
 
-- **Com o código de rastreio** (`AT-XXXX-XXXX`, aparece na página do embarque no site): qualquer pessoa vê
-  etapas, tarefas concluídas, navio (ETD/ETA, contêiner, BL) e histórico — **sem valores, empresas nem documentos**.
-  Os códigos rastreados ficam salvos na tela inicial.
-- **Com login** (mesma conta do site, exportador ou importador): todos os embarques da empresa, com
-  exportador/importador e **documentos** (o PDF abre por um link assinado de 5 minutos).
-- Português, inglês e espanhol (segue o idioma do aparelho; dá para trocar na tela inicial).
+- **Login obrigatório**, com a mesma conta de exportador ou importador do site (contas da equipe interna não entram).
+  O refresh token fica no Keychain (iOS) / Keystore (Android); se a sessão for revogada, o app volta para o login.
+- **Meus embarques**: todos os embarques da empresa, com busca por código (`AT-XXXX-XXXX`), número ou produto.
+- **Detalhe**: progresso, etapas com tarefas, navio (ETD/ETA, contêiner, BL), exportador/importador, **documentos**
+  (o PDF abre por um link assinado de 5 minutos) e histórico.
+- Português, inglês e espanhol (segue o idioma do aparelho; dá para trocar no topo).
 - Atualiza sozinho a cada minuto e ao puxar a tela.
+- Marca oficial: logo branca e foto do banner do site (`assets/brand/`); ícone e abertura gerados a partir delas
+  por `node scripts/icons.mjs`. Se houver um ícone quadrado oficial para app, é só trocar `assets/icon.png` e os `android-icon-*`.
+
+O código de rastreio sozinho não dá acesso a nada: a API só mostra um embarque para o exportador e o importador
+do pedido (e para a equipe), sempre com login.
 
 Feito com Expo SDK 58 + Expo Router. Pasta isolada do monorepo (como `video/`): tem o próprio `package.json`.
 
@@ -28,7 +33,15 @@ Feito com Expo SDK 58 + Expo Router. Pasta isolada do monorepo (como `video/`): 
 Para testar contra a API local, use o IP do PC em `.env.local` (ex.: `EXPO_PUBLIC_API_URL=http://192.168.1.241:4200`),
 nunca `localhost` (no celular, `localhost` é o próprio celular).
 
-`npm run web` abre a mesma interface no navegador (só para desenvolvimento).
+### Build nativo local (Android, sem Expo Go)
+
+Com o Android Studio instalado (emulador ou celular com depuração USB):
+
+```bash
+npx expo run:android      # gera a pasta android/ (não versionada), compila e instala o app com ícone e abertura reais
+```
+
+No emulador, a API local do PC é `http://10.0.2.2:4200`.
 
 ## Publicar nas lojas (EAS)
 
@@ -54,14 +67,14 @@ teste para a revisão (use uma conta de importador de demonstração).
 
 ```
 src/app/            telas (Expo Router)
-  index.tsx         início: digitar código, embarques salvos, entrar
-  track/[code].tsx  rastreio público por código
-  login.tsx         login (tokens; o refresh token fica no Keychain/Keystore)
-  shipments/        meus embarques e detalhe com documentos
+  _layout.tsx       rotas protegidas: sem login só existe a tela de login
+  login.tsx         entrada do app (foto e logo oficiais)
+  index.tsx         meus embarques, com busca
+  shipments/[id]    detalhe com documentos
 src/components/     TrackingView (cabeçalho, navio, etapas, documentos, histórico) e UI
 src/lib/            API + sessão, i18n, armazenamento seguro, tema
-scripts/icons.mjs   gera os ícones a partir do símbolo do site
+scripts/icons.mjs   gera ícone, abertura e fundo do login a partir dos arquivos oficiais da marca
 ```
 
-API usada: `GET /public/track/:code`, `POST /auth/token`, `/auth/token/refresh`, `/auth/token/revoke`,
-`GET /track/mine`, `GET /track/shipments/:id`, `POST /track/shipments/:id/documents/:docId/link`.
+API usada (sempre com login): `POST /auth/token`, `/auth/token/refresh`, `/auth/token/revoke`,
+`GET /track/mine`, `GET /track/code/:code`, `GET /track/shipments/:id`, `POST /track/shipments/:id/documents/:docId/link`.

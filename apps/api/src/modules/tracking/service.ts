@@ -65,7 +65,7 @@ const port = (code: string) => {
   return { code, name: p?.name ?? code, country: p?.country ?? '' }
 }
 
-/** Monta a visão de rastreio. `participant` inclui empresas e o id (para documentos); o acesso por código não. */
+/** Monta a visão de rastreio. `participant` inclui as empresas e o id do embarque (para documentos). */
 export async function buildTracking(ctx: AppContext, shipmentId: string, lang: Locale, participant: boolean): Promise<TrackingDto> {
   const [row] = await ctx.db
     .select({ s: shipments, o: orders, p: products })
@@ -183,12 +183,12 @@ export async function buildTracking(ctx: AppContext, shipmentId: string, lang: L
   }
 }
 
-export async function trackByCode(ctx: AppContext, input: string, lang: Locale) {
+/** Id do embarque pelo código de rastreio (aceita o código digitado em qualquer formato). */
+export async function shipmentIdByCode(ctx: AppContext, input: string): Promise<string | null> {
   const code = normalizeTrackingCode(input)
-  if (!code) throw notFound('tracking_not_found', 'Código de rastreio não encontrado')
+  if (!code) return null
   const [s] = await ctx.db.select({ id: shipments.id }).from(shipments).where(eq(shipments.trackingCode, code)).limit(1)
-  if (!s) throw notFound('tracking_not_found', 'Código de rastreio não encontrado')
-  return buildTracking(ctx, s.id, lang, false)
+  return s?.id ?? null
 }
 
 /** Embarques da empresa do usuário (exportador ou importador), mais recentes primeiro. */

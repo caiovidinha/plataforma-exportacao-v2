@@ -1,14 +1,16 @@
-import { useRouter } from 'expo-router'
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
-import { Button } from '@/components/ui'
+import { ImageBackground, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Logo } from '@/components/Logo'
+import { Button, LangSwitch } from '@/components/ui'
 import { ApiError, useSession } from '@/lib/api'
 import { useI18n } from '@/lib/i18n'
 import { colors, radius } from '@/lib/theme'
 
+/** Entrada do app (login obrigatório): mesma conta de exportador/importador da plataforma. */
 export default function Login() {
   const { t } = useI18n()
-  const router = useRouter()
+  const insets = useSafeAreaInsets()
   const session = useSession()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -16,42 +18,70 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
 
   const submit = async () => {
+    if (!email || !password) return
     setLoading(true)
     setError(null)
     try {
-      await session.login(email, password)
-      router.replace('/shipments')
+      await session.login(email, password) // ao entrar, o layout troca para "Meus embarques"
     } catch (e) {
-      setError(e instanceof ApiError && e.status === 423 ? t('login.locked') : t('login.error'))
-    } finally {
+      if (!(e instanceof ApiError)) setError(t('login.network'))
+      else if (e.code === 'company_required') setError(t('login.noCompany'))
+      else if (e.status === 423) setError(t('login.locked'))
+      else setError(t('login.error'))
       setLoading(false)
     }
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
-        <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
-        <View style={styles.field}>
-          <Text style={styles.label}>{t('login.email')}</Text>
-          <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="username" style={styles.input} />
-        </View>
-        <View style={styles.field}>
-          <Text style={styles.label}>{t('login.password')}</Text>
-          <TextInput value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" onSubmitEditing={submit} returnKeyType="go" style={styles.input} />
-        </View>
-        {error && <Text style={styles.error}>{error}</Text>}
-        <Button title={t('login.submit')} onPress={submit} loading={loading} disabled={!email || !password} style={{ marginTop: 20 }} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <ImageBackground source={require('../../assets/brand/login-bg.jpg')} resizeMode="cover" style={styles.bg}>
+      <View style={styles.shade} />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
+          <View style={styles.top}>
+            <Logo height={38} />
+            <LangSwitch dark />
+          </View>
+
+          <View style={styles.hero}>
+            <Text style={styles.title}>{t('login.title')}</Text>
+            <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.label}>{t('login.email')}</Text>
+            <TextInput
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              textContentType="username"
+              returnKeyType="next"
+              style={styles.input}
+            />
+            <Text style={[styles.label, { marginTop: 14 }]}>{t('login.password')}</Text>
+            <TextInput value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" returnKeyType="go" onSubmitEditing={submit} style={styles.input} />
+            {error && <Text style={styles.error}>{error}</Text>}
+            <Button title={t('login.submit')} onPress={submit} loading={loading} disabled={!email || !password} style={{ marginTop: 18 }} />
+            <Text style={styles.help}>{t('login.help')}</Text>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </ImageBackground>
   )
 }
 
 const styles = StyleSheet.create({
-  wrap: { padding: 20 },
-  subtitle: { fontSize: 15, color: colors.ink2, lineHeight: 21, marginBottom: 8 },
-  field: { marginTop: 16 },
+  bg: { flex: 1, backgroundColor: colors.brandDeep },
+  shade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(6, 25, 15, 0.55)' },
+  wrap: { flexGrow: 1, paddingHorizontal: 22, justifyContent: 'space-between' },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  hero: { marginTop: 48, marginBottom: 28 },
+  title: { color: colors.white, fontSize: 30, fontWeight: '700', lineHeight: 36 },
+  subtitle: { color: 'rgba(255,255,255,0.82)', fontSize: 15, lineHeight: 22, marginTop: 10 },
+  card: { backgroundColor: colors.white, borderRadius: radius.xl, padding: 20 },
   label: { fontSize: 13, fontWeight: '600', color: colors.ink2, marginBottom: 6 },
-  input: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 13, fontSize: 16, color: colors.ink },
-  error: { color: colors.danger, marginTop: 14, fontSize: 14 },
+  input: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 13, fontSize: 16, color: colors.ink },
+  error: { color: colors.danger, marginTop: 12, fontSize: 14 },
+  help: { color: colors.muted, fontSize: 12, textAlign: 'center', marginTop: 14 },
 })

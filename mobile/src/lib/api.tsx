@@ -65,8 +65,6 @@ async function raw<T>(path: string, init: RequestInit & { token?: string | null 
   return (await res.json()) as T
 }
 
-export const trackByCode = (code: string, lang: string) => raw<Tracking>(`/public/track/${encodeURIComponent(code)}?lang=${lang}`)
-
 // ------------------------------------------------------------------ sessão (conta de exportador/importador)
 interface TokenPair {
   accessToken: string
@@ -109,15 +107,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [user, setUser] = useState<Session['user']>(null)
 
-  const authed = useCallback(async <T,>(path: string, init: RequestInit = {}) => {
-    if (!access && !(await refresh())) throw new ApiError(401, 'signed_out')
-    try {
-      return await raw<T>(path, { ...init, token: access })
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 401 && (await refresh())) return raw<T>(path, { ...init, token: access })
-      throw e
-    }
+  /** Sessão perdida (refresh expirado/revogado): volta para o login. */
+  const signedOut = useCallback(() => {
+    access = null
+    setUser(null)
+    return new ApiError(401, 'signed_out')
   }, [])
+
+  const authed = useCallback(
+    async <T,>(path: string, init: RequestInit = {}) => {
+      if (!access && !(await refresh())) throw signedOut()
+      try {
+        return await raw<T>(path, { ...init, token: access })
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) {
+          if (await refresh()) return raw<T>(path, { ...init, token: access })
+          throw signedOut()
+        }
+        throw e
+      }
+    },
+    [signedOut],
+  )
 
   const loadMe = useCallback(
     () =>
@@ -129,17 +140,27 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   )
 
   useEffect(() => {
-    void loadMe().finally(() => setReady(true))
+    // sessão salva no aparelho? (refresh token no Keychain/Keystore)
+    void Promise.resolve()
+      .then(loadMe)
+      .finally(() => setReady(true))
   }, [loadMe])
 
   const login = useCallback(
     async (email: string, password: string) => {
       const pair = await raw<TokenPair>('/auth/token', { method: 'POST', body: JSON.stringify({ email: email.trim().toLowerCase(), password }) })
       access = pair.accessToken
+      const me = await raw<Session['user']>('/auth/me', { token: access })
+      // o app é só para exportadores e importadores (a equipe interna usa o site)
+      if (!me?.company) {
+        await raw('/auth/token/revoke', { method: 'POST', body: JSON.stringify({ refreshToken: pair.refreshToken }) }).catch(() => undefined)
+        access = null
+        throw new ApiError(403, 'company_required')
+      }
       await storage.set(REFRESH_KEY, pair.refreshToken)
-      await loadMe()
+      setUser(me)
     },
-    [loadMe],
+    [],
   )
 
   const logout = useCallback(async () => {

@@ -462,7 +462,7 @@ export const pt = {
   'shipment.tracking.containers': 'Contêineres',
   'shipment.tracking.empty': 'O rastreio aparece quando o armador confirmar o booking.',
   'shipment.trackingCode': 'Código de rastreio',
-  'shipment.trackingCode.hint': 'Acompanhe pelo app Amazon Trade. Quem tiver o código vê etapas e datas, sem valores nem documentos.',
+  'shipment.trackingCode.hint': 'Acompanhe este embarque pelo app Amazon Trade, com o mesmo login da plataforma.',
   'shipment.trackingCode.copied': 'Código copiado',
   'shipment.tracking.status': 'Situação',
   'shipment.tracking.vessel': 'Navio / viagem',

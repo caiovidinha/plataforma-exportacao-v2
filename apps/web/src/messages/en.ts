@@ -447,7 +447,7 @@ export const en: Record<MessageKey, string> = {
   'shipment.tracking.containers': 'Containers',
   'shipment.tracking.empty': 'Tracking appears once the carrier confirms the booking.',
   'shipment.trackingCode': 'Tracking code',
-  'shipment.trackingCode.hint': 'Follow it on the Amazon Trade app. Anyone with the code sees stages and dates, without prices or documents.',
+  'shipment.trackingCode.hint': 'Follow this shipment on the Amazon Trade app, with the same login as the platform.',
   'shipment.trackingCode.copied': 'Code copied',
   'shipment.tracking.status': 'Status',
   'shipment.tracking.vessel': 'Vessel / voyage',

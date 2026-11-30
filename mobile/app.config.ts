@@ -1,7 +1,7 @@
 import type { ExpoConfig } from 'expo/config'
 
 /**
- * App de rastreio Amazon Trade.
+ * App de rastreio Amazon Trade (iOS e Android). Acesso só com login (conta de exportador ou importador).
  * A API vem de EXPO_PUBLIC_API_URL (veja .env.example e os perfis do eas.json); padrão = produção.
  */
 const config: ExpoConfig = {
@@ -28,7 +28,14 @@ const config: ExpoConfig = {
     predictiveBackGestureEnabled: false,
   },
   web: { favicon: './assets/favicon.png' },
-  plugins: ['expo-router', 'expo-secure-store', 'expo-localization', 'expo-web-browser'],
+  plugins: [
+    'expo-router',
+    'expo-secure-store',
+    'expo-localization',
+    'expo-web-browser',
+    // abertura: logo oficial (branca) sobre o verde-escuro da marca
+    ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 220, resizeMode: 'contain', backgroundColor: '#0f2a1c' }],
+  ],
   experiments: { typedRoutes: true },
   extra: {
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'https://api.amazontrade.com.br',

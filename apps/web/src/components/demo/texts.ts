@@ -144,9 +144,9 @@ export const CAPTIONS = {
     ['Pago confirmado', 'El cambio confirma la recepción y el embarque se concluye. Exportación cerrada de punta a punta.'],
   ),
   code: c(
-    ['Código de rastreio', 'Cada embarque tem um código para acompanhar pelo app Amazon Trade, no celular.'],
-    ['Tracking code', 'Every shipment has a code to follow it on the Amazon Trade mobile app.'],
-    ['Código de seguimiento', 'Cada embarque tiene un código para seguirlo en la app Amazon Trade, en el móvil.'],
+    ['Acompanhe pelo app', 'Exportador e importador acompanham cada embarque pelo app Amazon Trade, no celular, com o mesmo login da plataforma.'],
+    ['Follow it on the app', 'Exporters and importers follow every shipment on the Amazon Trade mobile app, with the same login as the platform.'],
+    ['Sígalo en la app', 'Exportador e importador siguen cada embarque en la app Amazon Trade, en el móvil, con el mismo acceso de la plataforma.'],
   ),
 } satisfies Record<string, Tri<Cap>>
 

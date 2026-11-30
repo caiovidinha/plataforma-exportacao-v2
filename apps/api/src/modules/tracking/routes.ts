@@ -8,22 +8,27 @@ import { shipmentDocuments } from '../../db/schema'
 import { createSignedFileUrl } from '../files/service'
 import { listShipmentDocuments } from '../shipments/documents'
 import { canAccessShipment } from '../shipments/service'
-import { buildTracking, docLabel, myTracking, trackByCode } from './service'
+import { buildTracking, docLabel, myTracking, shipmentIdByCode } from './service'
 
 const langQ = z.object({ lang: z.enum(LOCALES as [Locale, ...Locale[]]).default('pt') })
 
 /**
- * Rastreio (app de acompanhamento).
- * - Público, por código: etapas, datas e navio; sem valores, empresas nem documentos.
- * - Autenticado (Bearer do app ou cookie): embarques da empresa, com documentos.
+ * Rastreio (app de acompanhamento) — SEMPRE autenticado (Bearer do app ou cookie do site):
+ * só exportador/importador do pedido e a equipe enxergam um embarque. O código AT-XXXX-XXXX é só uma
+ * referência para buscar o embarque; sozinho não dá acesso a nada.
  */
 export const trackingRoutes: FastifyPluginAsyncZod = async (app) => {
   const ctx = app.ctx
 
   app.get(
-    '/public/track/:code',
-    { config: { rateLimit: { max: 30, timeWindow: '1 minute' } }, schema: { params: z.object({ code: z.string().min(6).max(20) }), querystring: langQ, tags: ['tracking'] } },
-    async (req) => trackByCode(ctx, req.params.code, req.query.lang),
+    '/track/code/:code',
+    { preHandler: requireAuth, config: { rateLimit: { max: 30, timeWindow: '1 minute' } }, schema: { params: z.object({ code: z.string().min(6).max(20) }), querystring: langQ, tags: ['tracking'] } },
+    async (req) => {
+      const id = await shipmentIdByCode(ctx, req.params.code)
+      // mesmo 404 para código inexistente e para embarque de outra empresa (não revela que existe)
+      if (!id || !(await canAccessShipment(ctx, req.auth!, id))) throw notFound('tracking_not_found', 'Código de rastreio não encontrado')
+      return buildTracking(ctx, id, req.query.lang, true)
+    },
   )
 
   app.get('/track/mine', { preHandler: requireAuth, schema: { querystring: langQ, tags: ['tracking'] } }, async (req) => {
