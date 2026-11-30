@@ -54,9 +54,9 @@ export const CAPTIONS = {
     ['El exportador recibe el pedido', 'Cantidad, ruta, Incoterm y el detalle completo de costos, todo en un solo lugar.'],
   ),
   accept: c(
-    ['Pedido aceito', 'Ao aceitar, o contrato fica assinado pelas duas partes e o embarque é criado na hora.'],
-    ['Order accepted', 'On acceptance the contract is signed by both parties and the shipment is created instantly.'],
-    ['Pedido aceptado', 'Al aceptar, el contrato queda firmado por ambas partes y el embarque se crea al instante.'],
+    ['Aceite do pedido', 'Ao aceitar, o contrato fica assinado pelas duas partes e o embarque é criado na hora.'],
+    ['Accepting the order', 'On acceptance the contract is signed by both parties and the shipment is created instantly.'],
+    ['Aceptación del pedido', 'Al aceptar, el contrato queda firmado por ambas partes y el embarque se crea al instante.'],
   ),
   stages: c(
     ['Cinco etapas, do negócio ao pagamento', 'Negócio, mercadoria pronta, mercadoria no porto, mercadoria liberada e pagamento. Cada etapa tem suas tarefas e responsáveis.'],

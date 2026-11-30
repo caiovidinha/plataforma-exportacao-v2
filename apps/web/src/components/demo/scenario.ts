@@ -140,20 +140,26 @@ export async function runScenario(d: DemoCtl, world: DemoWorld) {
   await d.goto(`/exporter/orders/${orderId}`)
   const details = await d.find(() => section(t('orders.details')))
   await d.say('exporterOrder', details)
-  await d.click(await d.find(() => byText('button', t('orders.accept'))))
-  const confirm = await d.find(() => {
-    const dlg = dialog()
-    return dlg ? byText('button', t('orders.accept'), dlg) : null
-  })
-  await d.wait(900)
+  // o destaque acompanha a ação: botão "Aceitar pedido" → janela de confirmação → status "Confirmado"
+  const acceptBtn = await d.find(() => byText('button', t('orders.accept')))
+  await d.scrollTo(acceptBtn)
+  d.show('accept', acceptBtn)
+  await d.wait(2200)
+  await d.click(acceptBtn)
+  const acceptDlg = await d.find(() => dialog())
+  const confirm = await d.find(() => byText('button', t('orders.accept'), acceptDlg))
+  d.spot(acceptDlg)
+  await d.wait(2000)
   await d.click(confirm)
   for (let i = 0; i < 40 && !shipmentId; i++) {
     shipmentId = (await d.get<{ shipmentId: string | null }>(`/orders/${orderId}`)).shipmentId ?? ''
     if (!shipmentId) await d.wait(500)
   }
   if (!shipmentId) throw new Error('shipment_not_created')
-  await d.say('accept', null, 4500)
   await d.refresh()
+  await d.find(() => (dialog() ? null : document.body), 10000)
+  const title = await d.find(() => document.querySelector('h1')?.parentElement)
+  await d.say('accept', title, 3500)
   const contract = await d.find(() => {
     const sec = section(t('orders.contract'))
     return sec && !byText('li', t('orders.contract.pending'), sec) ? sec : null
