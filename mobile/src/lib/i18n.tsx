@@ -147,6 +147,13 @@ const es: Record<Key, string> = {
 const DICTS: Record<Lang, Record<Key, string>> = { pt, en, es }
 export const INTL: Record<Lang, string> = { pt: 'pt-BR', en: 'en-US', es: 'es-ES' }
 
+type Unit = 'm' | 'h' | 'd'
+const REL: Record<Lang, { now: string; yesterday: string; ago: (n: number, u: Unit) => string }> = {
+  pt: { now: 'agora', yesterday: 'ontem', ago: (n, u) => `há ${n} ${u === 'm' ? (n === 1 ? 'minuto' : 'minutos') : u === 'h' ? (n === 1 ? 'hora' : 'horas') : 'dias'}` },
+  en: { now: 'just now', yesterday: 'yesterday', ago: (n, u) => `${n} ${u === 'm' ? (n === 1 ? 'minute' : 'minutes') : u === 'h' ? (n === 1 ? 'hour' : 'hours') : 'days'} ago` },
+  es: { now: 'ahora', yesterday: 'ayer', ago: (n, u) => `hace ${n} ${u === 'm' ? (n === 1 ? 'minuto' : 'minutos') : u === 'h' ? (n === 1 ? 'hora' : 'horas') : 'días'}` },
+}
+
 function deviceLang(): Lang {
   const code = getLocales()[0]?.languageCode
   return code === 'en' || code === 'es' ? code : 'pt'
@@ -183,13 +190,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       const d = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso)
       return d.toLocaleDateString(INTL[lang], { day: '2-digit', month: 'short', year: 'numeric', ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}) })
     }
+    // sem Intl.RelativeTimeFormat: o Hermes (motor JS do app no Android/iOS) não implementa
     const relative = (iso: string) => {
-      const diff = (Date.now() - new Date(iso).getTime()) / 1000
-      const rtf = new Intl.RelativeTimeFormat(INTL[lang], { numeric: 'auto' })
-      if (diff < 60) return rtf.format(0, 'second')
-      if (diff < 3600) return rtf.format(-Math.round(diff / 60), 'minute')
-      if (diff < 86400) return rtf.format(-Math.round(diff / 3600), 'hour')
-      return rtf.format(-Math.round(diff / 86400), 'day')
+      const diff = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000)
+      if (diff < 60) return REL[lang].now
+      const [n, unit] = diff < 3600 ? [Math.round(diff / 60), 'm'] : diff < 86400 ? [Math.round(diff / 3600), 'h'] : [Math.round(diff / 86400), 'd']
+      if (unit === 'd' && n === 1) return REL[lang].yesterday
+      return REL[lang].ago(n, unit as 'm' | 'h' | 'd')
     }
     return { lang, setLang, t, date, relative }
   }, [lang, setLang])

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ImageBackground, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Logo } from '@/components/Logo'
 import { Button, LangSwitch } from '@/components/ui'
@@ -33,8 +33,9 @@ export default function Login() {
   }
 
   return (
-    <ImageBackground source={require('../../assets/brand/login-bg.jpg')} resizeMode="cover" style={styles.bg}>
-      <View style={styles.shade} />
+    <View style={styles.bg}>
+      <Image source={require('../../assets/brand/login-bg.jpg')} resizeMode="cover" style={styles.fill} />
+      <View style={[styles.fill, styles.shade]} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
           <View style={styles.top}>
@@ -67,13 +68,14 @@ export default function Login() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </ImageBackground>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
   bg: { flex: 1, backgroundColor: colors.brandDeep },
-  shade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(6, 25, 15, 0.55)' },
+  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' },
+  shade: { backgroundColor: 'rgba(6, 25, 15, 0.55)' },
   wrap: { flexGrow: 1, paddingHorizontal: 22, justifyContent: 'space-between' },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   hero: { marginTop: 48, marginBottom: 28 },
