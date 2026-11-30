@@ -34,6 +34,21 @@ const DemoContext = createContext<DemoApi>({ open: () => undefined })
 export const useDemo = () => useContext(DemoContext)
 
 class Abort extends Error {}
+
+/** Espaço do balão de explicação na parte de baixo da tela (o destaque e a rolagem respeitam). */
+const CAPTION_SPACE = 190
+
+/** Altura dos cabeçalhos fixos/grudados no topo (nada é destacado ou posicionado por baixo deles). */
+function topInset() {
+  let inset = 0
+  for (const h of document.querySelectorAll('header')) {
+    const pos = getComputedStyle(h).position
+    if (pos !== 'sticky' && pos !== 'fixed') continue
+    const r = h.getBoundingClientRect()
+    if (r.top <= 1 && r.bottom > 0 && r.height < window.innerHeight / 3) inset = Math.max(inset, r.bottom)
+  }
+  return inset
+}
 const ABORT = new Abort('demo_aborted')
 
 const LANGS: { code: Locale; label: string }[] = [
@@ -66,25 +81,54 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const spotTarget = useRef<Element | null>(null)
   const cursorPos = useRef({ x: -100, y: -100 })
 
-  // destaque acompanha o elemento (rolagem, layout) enquanto estiver ativo
+  /**
+   * O destaque segue o elemento quadro a quadro (sem atraso). Quando o alvo muda, some e só reaparece
+   * depois que a rolagem/layout assentam, já no lugar certo — nunca atravessa a tela atrás do alvo.
+   */
   useEffect(() => {
     let raf = 0
+    const st = { el: null as Element | null, last: '', stable: 0, shown: false }
+    const hide = (box: HTMLDivElement) => {
+      box.style.opacity = '0'
+      st.shown = false
+    }
     const tick = () => {
       const box = spotRef.current
       const el = spotTarget.current
       if (box) {
-        if (el && el.isConnected) {
+        if (el !== st.el) {
+          st.el = el
+          st.last = ''
+          st.stable = 0
+          hide(box)
+        }
+        if (!el || !el.isConnected) hide(box)
+        else {
           const r = el.getBoundingClientRect()
           const pad = 8
-          const top = Math.max(r.top - pad, 4)
+          const inset = topInset()
+          const top = Math.max(r.top - pad, inset + 4)
           const left = Math.max(r.left - pad, 4)
           const bottom = Math.min(r.bottom + pad, window.innerHeight - 4)
           const right = Math.min(r.right + pad, window.innerWidth - 4)
-          box.style.opacity = bottom > top ? '1' : '0'
-          box.style.transform = `translate(${left}px, ${top}px)`
-          box.style.width = `${Math.max(right - left, 0)}px`
-          box.style.height = `${Math.max(bottom - top, 0)}px`
-        } else box.style.opacity = '0'
+          const key = [top, left, bottom, right].map(Math.round).join('|')
+          const place = () => {
+            box.style.transform = `translate(${left}px, ${top}px)`
+            box.style.width = `${right - left}px`
+            box.style.height = `${bottom - top}px`
+          }
+          if (bottom - top < 28 || right - left < 28) hide(box)
+          else if (st.shown) place()
+          else {
+            st.stable = key === st.last ? st.stable + 1 : 0
+            st.last = key
+            if (st.stable >= 6) {
+              place()
+              box.style.opacity = '1'
+              st.shown = true
+            }
+          }
+        }
       }
       raf = requestAnimationFrame(tick)
     }
@@ -131,14 +175,28 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         cursorPos.current = { x, y }
         await wait(700)
       }
-      const scrollTo = async (el: Element) => {
-        const r = el.getBoundingClientRect()
-        const inView = r.top >= 120 && r.bottom <= window.innerHeight - 170
-        if (!inView) {
-          const target = window.scrollY + r.top - Math.max((window.innerHeight - 170 - Math.min(r.height, window.innerHeight - 300)) / 2, 130)
-          window.scrollTo({ top: Math.max(target, 0), behavior: 'smooth' })
-          await wait(750)
+      /** Espera a rolagem parar de verdade (rolagens longas passam de 1 s). */
+      const settle = async () => {
+        let last = -1
+        let same = 0
+        for (let i = 0; i < 40 && same < 3; i++) {
+          await wait(70)
+          same = Math.abs(window.scrollY - last) < 1 ? same + 1 : 0
+          last = window.scrollY
         }
+      }
+      /** Centraliza o elemento entre o cabeçalho fixo e o balão; se for alto demais, alinha pelo topo. */
+      const scrollTo = async (el: Element) => {
+        const inset = topInset() + 16
+        const limit = window.innerHeight - CAPTION_SPACE
+        const avail = limit - inset
+        const r = el.getBoundingClientRect()
+        const tall = r.height > avail
+        const ok = tall ? r.top >= inset && r.top <= inset + 60 : r.top >= inset && r.bottom <= limit
+        if (ok) return
+        const target = window.scrollY + r.top - inset - (tall ? 0 : (avail - r.height) / 2)
+        window.scrollTo({ top: Math.max(target, 0), behavior: 'smooth' })
+        await settle()
       }
       const ripple = () => {
         const rp = rippleRef.current
@@ -149,6 +207,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       }
       const say = async (key: CaptionKey, el?: Element | null, holdMs?: number) => {
         const cap = CAPTIONS[key][lang]
+        if (el) await scrollTo(el)
         patch({ caption: cap })
         spotTarget.current = el ?? null
         await wait(holdMs ?? Math.min(Math.max(cap.text.length * 62, 4200), 9500))
@@ -336,7 +395,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       <div
         ref={spotRef}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[61] rounded-xl border-2 border-[#a9d43f] opacity-0 transition-all duration-500 ease-out"
+        className="pointer-events-none fixed left-0 top-0 z-[61] rounded-xl border-2 border-[#a9d43f] opacity-0 transition-opacity duration-300 ease-out"
         style={{ boxShadow: '0 0 0 9999px rgba(6, 26, 15, 0.32), 0 0 24px rgba(169, 212, 63, 0.55)' }}
       />
 

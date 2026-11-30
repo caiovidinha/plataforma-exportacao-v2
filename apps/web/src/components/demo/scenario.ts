@@ -54,6 +54,8 @@ export function section(title: string): HTMLElement | null {
   const h = [...document.querySelectorAll('section h2')].find((x) => norm(x.textContent) === norm(title))
   return (h?.closest('section') as HTMLElement | null) ?? null
 }
+/** Bloco de tarefas de uma etapa na tela do embarque. */
+const stageBlock = (stage: ShipmentStage) => document.querySelector<HTMLElement>(`[data-demo-stage="${stage}"]`)
 const dialog = () => [...document.querySelectorAll('[role="dialog"]')].at(-1) ?? null
 
 // ------------------------------------------------------------------ roteiro
@@ -94,8 +96,7 @@ export async function runScenario(d: DemoCtl, world: DemoWorld) {
   await d.actor('IMPORTER', world.importer.person, world.importer.name)
   await d.goto('/store')
   const card = await d.find(() => document.querySelector(`a[href="/store/products/${world.product.id}"]`))
-  await d.scrollTo(card)
-  await d.say('catalog', card.closest('.grid') ?? card)
+  await d.say('catalog', card)
   await d.click(card)
 
   await d.find(() => byText('h1', world.product.name))
@@ -172,9 +173,9 @@ export async function runScenario(d: DemoCtl, world: DemoWorld) {
 
   // ---------------------------------------------------------------- 5. parceiros na etapa Negócio
   d.chapter(4)
-  const tasks = await d.find(() => section(t('shipment.tasks')))
-  await d.scrollTo(tasks)
-  d.show('partners', tasks)
+  const negocio = await d.find(() => stageBlock('NEGOCIO'))
+  await d.scrollTo(negocio)
+  d.show('partners', negocio)
   await d.wait(4500)
   await partnerSteps({ until: (s) => s.stage !== 'NEGOCIO', pace: 1300 })
   const tracking = await d.find(() => section(t('shipment.tracking')))
@@ -208,7 +209,10 @@ export async function runScenario(d: DemoCtl, world: DemoWorld) {
   }
   await d.say('invoiceDone', taskRow('INVOICE_ISSUED') ?? invoiceRow, 5000)
 
-  d.show('pickup', section(t('shipment.tasks')))
+  const pronta = await d.find(() => stageBlock('MERCADORIA_PRONTA'))
+  await d.scrollTo(pronta)
+  d.show('pickup', pronta)
+  await d.wait(2500)
   await partnerSteps({ keys: ['CARGO_PICKED_UP', 'CARGO_DELIVERED_TO_PORT', 'EXPORT_DOCS_PREPARED'], pace: 1700 })
 
   // ---------------------------------------------------------------- 7. portal do parceiro (despachante)
@@ -229,15 +233,19 @@ export async function runScenario(d: DemoCtl, world: DemoWorld) {
   await d.actor('EXPORTER', world.exporter.person, world.exporter.name)
   await d.goto(`/exporter/shipments/${shipmentId}`)
   stage = 'MERCADORIA_PORTO'
-  await d.find(() => section(t('shipment.tasks')))
-  d.show('port', section(t('shipment.tasks')))
+  const porto = await d.find(() => stageBlock('MERCADORIA_PORTO'))
+  await d.scrollTo(porto)
+  d.show('port', porto)
   await d.wait(3000)
   await partnerSteps({ until: (s) => s.stage !== 'MERCADORIA_PORTO', pace: 1200 })
   const docs = await d.find(() => section(t('shipment.documents')))
   await d.scrollTo(docs)
   await d.say('docs', docs)
   stage = 'MERCADORIA_LIBERADA'
-  d.show('loaded', section(t('shipment.tasks')))
+  const liberada = await d.find(() => stageBlock('MERCADORIA_LIBERADA'))
+  await d.scrollTo(liberada)
+  d.show('loaded', liberada)
+  await d.wait(2000)
   await partnerSteps({ until: (s) => s.stage !== 'MERCADORIA_LIBERADA', pace: 1100 })
   const vessel = await d.find(() => section(t('shipment.tracking')))
   await d.scrollTo(vessel)

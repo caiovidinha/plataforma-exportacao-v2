@@ -115,7 +115,7 @@ function Tasks({ shipment, viewer }: { shipment: ShipmentDto; viewer: ShipmentVi
           if (!tasks.length) return null
           const current = stage === shipment.stage
           return (
-            <div key={stage} className={cn(!current && 'opacity-80')}>
+            <div key={stage} data-demo-stage={stage} className={cn(!current && 'opacity-80')}>
               <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
                 {tl(getStageDef(stage).title)} {current && shipment.status !== 'COMPLETED' && <Badge tone="brand">{t('shipment.currentStage')}</Badge>}
               </p>
