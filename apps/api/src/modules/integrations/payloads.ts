@@ -42,6 +42,8 @@ function pickParty(type: CompanyType, partner: PartnerType, sections: Record<str
 export async function buildDispatchPayload(
   ctx: AppContext,
   input: { partnerId: string; partnerType: PartnerType; operation: IntegrationOperation; shipmentId: string },
+  /** `preview`: só monta (portal do parceiro) — sem links assinados e sem registrar em `data_shares`. */
+  opts: { preview?: boolean } = {},
 ): Promise<BuiltPayload> {
   const [row] = await ctx.db
     .select({ s: shipments, o: orders, p: products })
@@ -70,7 +72,7 @@ export async function buildDispatchPayload(
     if (!owner) continue
     const def = getDocumentType(owner.type, r.d.typeKey)
     if (!def?.partners?.includes(input.partnerType)) continue
-    sharedDocs.push({ id: r.d.id, type: r.d.typeKey, fileName: r.f.originalName, url: await createSignedFileUrl(ctx, r.f.id, 24 * 3600, input.partnerId) })
+    sharedDocs.push({ id: r.d.id, type: r.d.typeKey, fileName: r.f.originalName, url: opts.preview ? '' : await createSignedFileUrl(ctx, r.f.id, 24 * 3600, input.partnerId) })
     fields.push(`document.${r.d.typeKey}`)
   }
 
@@ -95,6 +97,7 @@ export async function buildDispatchPayload(
     importer: { name: importer!.legalName, country: importer!.country, ...pickParty('IMPORTER', input.partnerType, impSections, fields, 'importer') },
   }
 
+  if (opts.preview) return { payload, fields: [...new Set(fields)], documents: sharedDocs }
   await ctx.db.insert(dataShares).values({
     partnerId: input.partnerId,
     companyId: exporter!.id,

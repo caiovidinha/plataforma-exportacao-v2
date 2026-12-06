@@ -8,7 +8,7 @@ import { hashPassword } from '../lib/crypto'
 import { createProduct } from '../modules/catalog/service'
 import { storeFile } from '../modules/files/service'
 import type { AuthContext } from '../plugins/auth'
-import { sampleSectionData } from './demo-data'
+import { sampleSectionData, applyDemoProfile } from './demo-data'
 import { SAMPLE_TARIFFS } from './sample-tariffs'
 import { companies, companyMembers, companySections, partnerIntegrations, partners, pricingConfig, products, tariffs, users } from './schema'
 import { ensureDemoWorld } from '../modules/demo/service'
@@ -145,7 +145,7 @@ async function ensureDemoCompany(ctx: AppContext, a: { email: string; fullName: 
     for (const [i, s] of sectionsFor(a.type).entries()) {
       const data = sampleSectionData(s, a.type, i) as Record<string, unknown>
       if (s.key === 'company') Object.assign(data, { legalName: a.company, ...(a.extra ?? {}) })
-      await ctx.db.insert(companySections).values({ companyId: company!.id, sectionKey: s.key, data: data as never, updatedBy: user.id })
+      await ctx.db.insert(companySections).values({ companyId: company!.id, sectionKey: s.key, data: applyDemoProfile(a.type, s.key, data) as never, updatedBy: user.id })
     }
     console.log(`[seed] empresa demo (${a.type}) aprovada: ${a.company}`)
   }
@@ -155,6 +155,7 @@ async function ensureDemoCompany(ctx: AppContext, a: { email: string; fullName: 
     user: { id: user.id, email: user.email, fullName: user.fullName, locale: 'pt', platformRole: 'NONE', emailVerifiedAt: user.emailVerifiedAt },
     company: { id: company!.id, type: company!.type, legalName: company!.legalName, onboardingStatus: company!.onboardingStatus, country: company!.country },
     memberRole: 'OWNER',
+    partner: null,
   }
   return auth
 }

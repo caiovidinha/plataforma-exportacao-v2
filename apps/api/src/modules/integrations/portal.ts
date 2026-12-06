@@ -3,7 +3,9 @@ import { getStageDef } from '@amazon-trade/shared'
 import type { AppContext } from '../../context'
 import { orders, partnerActionTokens, partners, products, shipmentTasks, shipments } from '../../db/schema'
 import { randomToken, sha256Hex } from '../../lib/crypto'
-import { notFound, unauthorized } from '../../lib/errors'
+import { badRequest, notFound, unauthorized } from '../../lib/errors'
+import type { PartnerActionSubmit } from '@amazon-trade/shared'
+import type { NormalizedPartnerEvent } from './types'
 
 const DEFAULT_TTL_DAYS = 14
 
@@ -76,5 +78,23 @@ export async function describeActionTarget(ctx: AppContext, token: string) {
       focus: t.key === row.taskKey,
     })),
     expiresAt: row.expiresAt.toISOString(),
+  }
+}
+
+const STATUS_PT = { DONE: 'concluída', IN_PROGRESS: 'em andamento', BLOCKED: 'bloqueada' } as const
+
+/** Converte a resposta do parceiro (portal-lite ou portal com login) num evento canônico. */
+export function portalActionEvent(b: PartnerActionSubmit, taskKey: string | undefined, now: string, via: 'portal-lite' | 'portal do parceiro'): NormalizedPartnerEvent {
+  switch (b.action) {
+    case 'ACCEPT':
+      return { type: 'REQUEST_ACCEPTED', taskKey, externalRef: b.reference, message: b.note ?? `Aceite confirmado pelo parceiro (${via})`, occurredAt: now }
+    case 'REJECT':
+      return { type: 'REQUEST_REJECTED', taskKey, externalRef: b.reference, message: b.note ?? `Solicitação recusada pelo parceiro (${via})`, occurredAt: now }
+    case 'UPDATE_STATUS':
+      if (!b.taskStatus) throw badRequest('task_status_required')
+      return { type: 'TASK_STATUS', taskKey, externalRef: b.reference, canonicalStatus: b.taskStatus, partnerStatus: b.taskStatus, message: b.note ?? `Tarefa ${STATUS_PT[b.taskStatus]} pelo parceiro (${via})`, occurredAt: now }
+    case 'SEND_QUOTE':
+      if (!b.quote) throw badRequest('quote_required')
+      return { type: 'QUOTE_RECEIVED', taskKey, message: `Cotação recebida: ${b.quote.amount} ${b.quote.currency}`, occurredAt: now, data: { ...b.quote, note: b.note } }
   }
 }

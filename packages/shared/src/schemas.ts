@@ -221,6 +221,27 @@ export const partnerActionSubmitSchema = z.object({
   reference: z.string().max(120).optional(),
 })
 
+export type PartnerActionSubmit = z.infer<typeof partnerActionSubmitSchema>
+
+/** Portal do parceiro (com login): atualização de rastreio por transportadoras. */
+export const partnerTrackingUpdateSchema = z.object({
+  status: z.string().trim().max(40).optional(),
+  vesselName: z.string().trim().max(80).optional(),
+  voyage: z.string().trim().max(30).optional(),
+  containerNumbers: z.array(z.string().trim().min(4).max(20)).max(20).optional(),
+  blNumber: z.string().trim().max(40).optional(),
+  etd: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  eta: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  note: z.string().max(500).optional(),
+})
+export type PartnerTrackingUpdate = z.infer<typeof partnerTrackingUpdateSchema>
+
+/** Portal do parceiro: relato de problema numa tarefa (bloqueia a tarefa e avisa operações). */
+export const partnerIssueSchema = z.object({ taskKey: z.string().max(60).optional(), message: z.string().trim().min(5).max(1000) })
+
+/** Backoffice: dar acesso ao portal a um usuário do parceiro (convite por e-mail). */
+export const partnerUserInviteSchema = z.object({ email: z.email().transform((v) => v.toLowerCase()), fullName: z.string().trim().min(2).max(120) })
+
 export const idParamSchema = z.object({ id: z.uuid() })
 export const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),

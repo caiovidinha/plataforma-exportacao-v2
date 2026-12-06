@@ -9,6 +9,7 @@ export const isStaff = (u: SessionUser) => u.platformRole !== 'NONE'
 
 /** Área inicial de cada perfil. */
 export function homeFor(u: SessionUser): string {
+  if (u.partner) return '/partner'
   if (isStaff(u) && !u.company) return '/admin'
   if (u.company?.type === 'EXPORTER') return '/exporter'
   if (u.company?.type === 'IMPORTER') return '/store'
@@ -31,7 +32,9 @@ export function useSession() {
   })
 }
 
-export type Area = 'EXPORTER' | 'IMPORTER' | 'STAFF'
+export type Area = 'EXPORTER' | 'IMPORTER' | 'STAFF' | 'PARTNER'
+
+const allowed = (area: Area, u: SessionUser) => (area === 'STAFF' ? isStaff(u) : area === 'PARTNER' ? !!u.partner : u.company?.type === area)
 
 /** Protege uma área: sem sessão → /login; perfil errado → área do próprio perfil. */
 export function useGuard(area: Area) {
@@ -45,10 +48,9 @@ export function useGuard(area: Area) {
       router.replace(`/login?next=${encodeURIComponent(pathname)}`)
       return
     }
-    const ok = area === 'STAFF' ? isStaff(user) : user.company?.type === area
-    if (!ok) router.replace(homeFor(user))
+    if (!allowed(area, user)) router.replace(homeFor(user))
   }, [session.isLoading, user, area, router, pathname])
-  const ok = !!user && (area === 'STAFF' ? isStaff(user) : user.company?.type === area)
+  const ok = !!user && allowed(area, user)
   return { user: ok ? user : null, loading: session.isLoading || !ok }
 }
 

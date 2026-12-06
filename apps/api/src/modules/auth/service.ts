@@ -27,6 +27,7 @@ export const toSessionUser = (a: AuthContext): SessionUser => ({
   company: a.company && a.memberRole
     ? { id: a.company.id, type: a.company.type, legalName: a.company.legalName, onboardingStatus: a.company.onboardingStatus, memberRole: a.memberRole }
     : null,
+  partner: a.partner,
 })
 
 export async function createEmailToken(ctx: AppContext, userId: string, kind: 'VERIFY_EMAIL' | 'RESET_PASSWORD' | 'INVITE', ttlSec: number) {

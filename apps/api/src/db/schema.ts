@@ -1,4 +1,5 @@
 import {
+  type AnyPgColumn,
   boolean,
   date,
   doublePrecision,
@@ -65,6 +66,8 @@ export const users = pgTable('users', {
   phone: text('phone'),
   locale: text('locale').$type<'pt' | 'en' | 'es'>().notNull().default('pt'),
   platformRole: text('platform_role').$type<PlatformRole>().notNull().default('NONE'),
+  /** Usuário de um parceiro (portal do parceiro). Exclusivo com vínculo a empresa. */
+  partnerId: uuid('partner_id').references((): AnyPgColumn => partners.id, { onDelete: 'set null' }),
   emailVerifiedAt: ts('email_verified_at'),
   disabledAt: ts('disabled_at'),
   failedLogins: integer('failed_logins').notNull().default(0),

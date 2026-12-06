@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { PARTNER_TYPES } from '@amazon-trade/shared'
 import { setAuthCookies } from '../../plugins/auth'
 import { startDemoSession } from '../auth/service'
-import { assertDemo, demoUserId, ensureDemoWorld, partnerStep, portalLink } from './service'
+import { assertDemo, demoPartnerUserId, demoUserId, ensureDemoWorld, partnerStep, portalLink } from './service'
 
 const tags = ['demo']
 const idParams = z.object({ id: z.uuid() })
@@ -19,9 +19,10 @@ export const demoRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.post(
     '/demo/session',
-    { preHandler: guard, config: { rateLimit: { max: 30, timeWindow: '1 minute' } }, schema: { body: z.object({ actor: z.enum(['IMPORTER', 'EXPORTER']) }), tags } },
+    { preHandler: guard, config: { rateLimit: { max: 30, timeWindow: '1 minute' } }, schema: { body: z.object({ actor: z.enum(['IMPORTER', 'EXPORTER', 'DESPACHANTE', 'TRANSPORTE_MARITIMO', 'TRANSPORTE_TERRESTRE', 'CAMBIO', 'SEGURO']) }), tags } },
     async (req, reply) => {
-      const userId = await demoUserId(ctx, req.body.actor)
+      const actor = req.body.actor
+      const userId = actor === 'IMPORTER' || actor === 'EXPORTER' ? await demoUserId(ctx, actor) : await demoPartnerUserId(ctx, actor)
       const session = await startDemoSession(ctx, userId, { ip: req.ip, userAgent: String(req.headers['user-agent'] ?? '') })
       setAuthCookies(ctx, reply, session.access, session.refresh)
       return { ok: true }

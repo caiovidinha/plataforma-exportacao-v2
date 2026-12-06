@@ -17,7 +17,7 @@ import { useEventText } from '@/lib/serverText'
 
 export type ShipmentViewer = 'exporter' | 'importer' | 'admin'
 
-function StageStepper({ shipment }: { shipment: ShipmentDto }) {
+export function StageStepper({ shipment }: { shipment: ShipmentDto }) {
   const tl = useL()
   const t = useT()
   const idx = MAIN_FLOW.indexOf(shipment.stage)
@@ -70,7 +70,7 @@ function TrackingCode({ code }: { code: string }) {
   )
 }
 
-function Tracking({ shipment }: { shipment: ShipmentDto }) {
+export function Tracking({ shipment }: { shipment: ShipmentDto }) {
   const t = useT()
   const locale = useIntlLocale()
   const enumLabel = useEnumLabel()

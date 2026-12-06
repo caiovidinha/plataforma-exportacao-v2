@@ -19,7 +19,7 @@ export function UserMenu({ user, className, light }: { user: SessionUser; classN
           <span className="grid h-8 w-8 place-items-center rounded-none bg-brand-600 text-xs font-semibold text-white">{initials(user.fullName)}</span>
           <span className="hidden max-w-[10rem] text-left leading-tight lg:block">
             <span className={cn('block truncate text-sm font-medium', light ? 'text-white' : 'text-ink-900')}>{user.fullName}</span>
-            <span className={cn('block truncate text-xs', light ? 'text-white/70' : 'text-ink-500')}>{user.company?.legalName ?? t(`role.${user.platformRole}` as never)}</span>
+            <span className={cn('block truncate text-xs', light ? 'text-white/70' : 'text-ink-500')}>{user.company?.legalName ?? user.partner?.name ?? t(`role.${user.platformRole}` as never)}</span>
           </span>
           <ChevronDown className={cn('h-4 w-4', light ? 'text-white/70' : 'text-ink-400')} />
         </button>

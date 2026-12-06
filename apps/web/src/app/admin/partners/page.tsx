@@ -4,6 +4,7 @@ import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { INTEGRATION_ENVIRONMENTS, INTEGRATION_MODES, PARTNER_META, PARTNER_TYPES, type IntegrationDto, type IntegrationEnvironment, type IntegrationMode, type PartnerDto, type PartnerType } from '@amazon-trade/shared'
 import { ConnectorStatus } from '@/components/admin/ConnectorStatus'
+import { PartnerUsers } from '@/components/admin/PartnerUsers'
 import { Checkbox, Field, Input, NumberInput, Select, Textarea } from '@/components/ui/form'
 import { Modal } from '@/components/ui/overlay'
 import { Alert, Badge, Button, PageHeader, PageLoader, Section } from '@/components/ui/primitives'
@@ -168,6 +169,8 @@ function PartnerCard({ partner, onEdit }: { partner: PartnerDto; onEdit: (p: Par
           <button className="text-brand-700 hover:underline" onClick={() => copy(webhookUrl, t('common.copied'))}><Copy className="inline h-3 w-3" /></button>
         </p>
       )}
+
+      <PartnerUsers partnerId={partner.id} partnerName={partner.name} />
 
       <Modal open={!!secret} onClose={() => setSecret(null)} title={t('admin.integration.newSecret')} description={t('admin.integration.newSecretHint')} size="sm" footer={<Button onClick={() => setSecret(null)}><Check className="h-4 w-4" /> {t('common.done')}</Button>}>
         <code className="block break-all rounded-lg bg-ink-100 p-3 text-xs">{secret}</code>

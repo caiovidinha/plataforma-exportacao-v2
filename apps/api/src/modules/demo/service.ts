@@ -1,7 +1,9 @@
 import { and, eq, inArray, like } from 'drizzle-orm'
 import { STAGE_DEFS, type PartnerType, type ShipmentDocumentType, type ShipmentTrackingDto } from '@amazon-trade/shared'
 import type { AppContext } from '../../context'
-import { companies, companyMembers, orders, partnerIntegrations, partners, products, shipmentTasks, shipments, tariffs, users } from '../../db/schema'
+import { applyDemoProfile, hasPlaceholders } from '../../db/demo-data'
+import { companies, companyMembers, companySections, integrationJobs, orders, partnerIntegrations, partners, products, shipmentTasks, shipments, tariffs, users } from '../../db/schema'
+import { hashPassword, randomToken } from '../../lib/crypto'
 import { conflict, notFound } from '../../lib/errors'
 import { issueActionToken } from '../integrations/portal'
 import { addShipmentDocument } from '../shipments/documents'
@@ -16,12 +18,12 @@ import { renderDemoDocument } from './pdf'
 export const DEMO_ACCOUNTS = { IMPORTER: 'importador@demo.local', EXPORTER: 'exportador@demo.local' } as const
 export type DemoActor = keyof typeof DEMO_ACCOUNTS
 
-export const DEMO_PARTNERS: { type: PartnerType; key: string; name: string }[] = [
-  { type: 'DESPACHANTE', key: 'guajara-despachos', name: 'Guajará Despachos Aduaneiros' },
-  { type: 'TRANSPORTE_MARITIMO', key: 'atlantico-sul', name: 'Atlântico Sul Navegação' },
-  { type: 'TRANSPORTE_TERRESTRE', key: 'via-norte', name: 'Via Norte Transportes' },
-  { type: 'CAMBIO', key: 'ponte-cambio', name: 'Ponte Câmbio' },
-  { type: 'SEGURO', key: 'rio-mar-seguros', name: 'Rio Mar Seguros' },
+export const DEMO_PARTNERS: { type: PartnerType; key: string; name: string; user: { email: string; fullName: string } }[] = [
+  { type: 'DESPACHANTE', key: 'guajara-despachos', name: 'Guajará Despachos Aduaneiros', user: { email: 'despachante@demo.local', fullName: 'Renato Guajará' } },
+  { type: 'TRANSPORTE_MARITIMO', key: 'atlantico-sul', name: 'Atlântico Sul Navegação', user: { email: 'maritimo@demo.local', fullName: 'Helena Prado' } },
+  { type: 'TRANSPORTE_TERRESTRE', key: 'via-norte', name: 'Via Norte Transportes', user: { email: 'terrestre@demo.local', fullName: 'Júlio Barros' } },
+  { type: 'CAMBIO', key: 'ponte-cambio', name: 'Ponte Câmbio', user: { email: 'cambio@demo.local', fullName: 'Sofia Mendes' } },
+  { type: 'SEGURO', key: 'rio-mar-seguros', name: 'Rio Mar Seguros', user: { email: 'seguro@demo.local', fullName: 'André Lobato' } },
 ]
 
 export function assertDemo(ctx: AppContext) {
@@ -46,23 +48,78 @@ export const demoUserId = async (ctx: AppContext, actor: DemoActor) => (await de
  * Deixa o ambiente pronto para o tour (idempotente): parceiros de demonstração ativos em modo manual,
  * parceiros simulados (sandbox) desativados e tarifas sem o selo de amostra.
  */
-export async function ensureDemoWorld(ctx: AppContext) {
+/**
+ * Parceiros de demonstração ativos (modo manual), cada um com um usuário do portal do parceiro.
+ * Os embarques de demonstração que estavam com parceiros simulados (sandbox) passam para eles,
+ * para o portal de cada parceiro já mostrar trabalho.
+ */
+export async function ensureDemoPartners(ctx: AppContext) {
+  const password = process.env.SEED_DEMO_PASSWORD && process.env.SEED_DEMO_PASSWORD.length >= 12 ? process.env.SEED_DEMO_PASSWORD : ctx.config.NODE_ENV === 'production' ? randomToken(24) : 'AmazonTrade#2026'
+  const byType = new Map<PartnerType, string>()
   for (const p of DEMO_PARTNERS) {
     let [row] = await ctx.db.select().from(partners).where(eq(partners.key, p.key)).limit(1)
     if (!row) {
       ;[row] = await ctx.db
         .insert(partners)
-        .values({ ...p, contactEmail: `operacoes@${p.key}.example`, active: true, notes: 'Parceiro de demonstração (DEMO_MODE).' })
+        .values({ type: p.type, key: p.key, name: p.name, contactName: p.user.fullName, contactEmail: `operacoes@${p.key}.example`, active: true, notes: 'Parceiro de demonstração (DEMO_MODE).' })
         .returning()
     } else if (!row.active) await ctx.db.update(partners).set({ active: true }).where(eq(partners.id, row.id))
+    byType.set(p.type, row!.id)
     const [integration] = await ctx.db.select().from(partnerIntegrations).where(eq(partnerIntegrations.partnerId, row!.id)).limit(1)
     if (!integration) await ctx.db.insert(partnerIntegrations).values({ partnerId: row!.id, mode: 'MANUAL', environment: 'PRODUCTION', enabled: true, config: { adapter: 'manual' } })
+    const [user] = await ctx.db.select().from(users).where(eq(users.email, p.user.email)).limit(1)
+    if (!user) {
+      await ctx.db.insert(users).values({ email: p.user.email, fullName: p.user.fullName, passwordHash: await hashPassword(password), partnerId: row!.id, emailVerifiedAt: ctx.now(), locale: 'pt' })
+    } else if (user.partnerId !== row!.id || user.disabledAt) {
+      await ctx.db.update(users).set({ partnerId: row!.id, disabledAt: null }).where(eq(users.id, user.id))
+    }
   }
-  await ctx.db.update(partners).set({ active: false }).where(and(like(partners.key, 'sandbox-%'), eq(partners.active, true)))
+  const sandbox = await ctx.db.select().from(partners).where(like(partners.key, 'sandbox-%'))
+  if (sandbox.length) {
+    await ctx.db.update(partners).set({ active: false }).where(and(like(partners.key, 'sandbox-%'), eq(partners.active, true)))
+    const exporter = await demoCompany(ctx, 'EXPORTER').catch(() => null)
+    const importer = await demoCompany(ctx, 'IMPORTER').catch(() => null)
+    if (exporter && importer) {
+      const demoShipments = await ctx.db
+        .select({ id: shipments.id })
+        .from(shipments)
+        .innerJoin(orders, eq(orders.id, shipments.orderId))
+        .where(and(eq(orders.exporterCompanyId, exporter.company.id), eq(orders.importerCompanyId, importer.company.id)))
+      const ids = demoShipments.map((s) => s.id)
+      if (ids.length) {
+        for (const sb of sandbox) {
+          const target = byType.get(sb.type)
+          if (target) await ctx.db.update(integrationJobs).set({ partnerId: target }).where(and(eq(integrationJobs.partnerId, sb.id), inArray(integrationJobs.shipmentId, ids)))
+        }
+      }
+    }
+  }
+}
+
+export async function demoPartnerUserId(ctx: AppContext, type: PartnerType) {
+  const email = DEMO_PARTNERS.find((p) => p.type === type)!.user.email
+  let [row] = await ctx.db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1)
+  if (!row) {
+    await ensureDemoPartners(ctx)
+    ;[row] = await ctx.db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1)
+  }
+  return row!.id
+}
+
+export async function ensureDemoWorld(ctx: AppContext) {
+  await ensureDemoPartners(ctx)
   await ctx.db.update(tariffs).set({ isSample: false, label: null }).where(eq(tariffs.isSample, true))
 
   const exporter = await demoCompany(ctx, 'EXPORTER')
   const importer = await demoCompany(ctx, 'IMPORTER')
+  // cadastro das empresas de demonstração com dados verossímeis (troca valores "Sample …" de seeds antigos)
+  for (const c of [exporter.company, importer.company]) {
+    const rows = await ctx.db.select().from(companySections).where(eq(companySections.companyId, c.id))
+    for (const r of rows) {
+      if (!hasPlaceholders(r.data)) continue
+      await ctx.db.update(companySections).set({ data: applyDemoProfile(c.type, r.sectionKey, r.data as Record<string, unknown>) as never }).where(and(eq(companySections.companyId, c.id), eq(companySections.sectionKey, r.sectionKey)))
+    }
+  }
   const list = await ctx.db.select().from(products).where(and(eq(products.companyId, exporter.company.id), eq(products.status, 'PUBLISHED')))
   const product = list.find((p) => /crua|raw/i.test(p.name)) ?? list[0]
   if (!product) throw conflict('demo_not_seeded', 'Produto de demonstração ausente')

@@ -41,6 +41,8 @@ export interface SessionUser {
   emailVerified: boolean
   platformRole: PlatformRole
   company: { id: string; type: CompanyType; legalName: string; onboardingStatus: OnboardingStatus; memberRole: MemberRole } | null
+  /** Usuário de um parceiro (despachante, transportadora, câmbio, seguradora): acessa o portal do parceiro. */
+  partner: { id: string; type: PartnerType; key: string; name: string } | null
 }
 
 export interface PageResult<T> {
@@ -407,4 +409,51 @@ export interface TrackingDto {
   createdAt: string
   updatedAt: string
   completedAt: string | null
+}
+
+// ---------- Portal do parceiro (com login) ----------
+export interface PartnerPortalShipmentDto {
+  id: string
+  number: string
+  status: ShipmentStatus
+  stage: ShipmentStage
+  productName: string
+  quantityKg: number
+  incoterm: Incoterm
+  originPort: string
+  destinationPort: string
+  exporterName: string
+  importerName: string
+  tracking: ShipmentTrackingDto
+  /** Só as tarefas do tipo deste parceiro. */
+  tasks: ShipmentTaskDto[]
+  /** Tarefas da etapa atual ainda abertas para este parceiro. */
+  openTasks: number
+  createdAt: string
+}
+
+export interface PartnerPortalOverviewDto {
+  partner: { id: string; type: PartnerType; key: string; name: string; contactEmail: string | null }
+  integration: { mode: IntegrationMode; environment: IntegrationEnvironment; enabled: boolean } | null
+  /** Endpoint para o parceiro enviar eventos por API (webhook assinado). */
+  webhookUrl: string
+  counts: { openTasks: number; activeShipments: number; completedShipments: number; documents: number }
+  pending: { shipmentId: string; shipmentNumber: string; productName: string; route: string; task: ShipmentTaskDto }[]
+  recent: (ShipmentEventDto & { shipmentId: string; shipmentNumber: string })[]
+}
+
+export interface PartnerPortalShipmentDetailDto extends PartnerPortalShipmentDto {
+  events: ShipmentEventDto[]
+  documents: ShipmentDocumentDto[]
+  /** O que a plataforma repassa a este tipo de parceiro (dados minimizados pelo registro de requisitos). */
+  request: { payload: Record<string, unknown>; fields: string[]; documents: { type: string; fileName: string }[] }
+}
+
+export interface PartnerUserDto {
+  id: string
+  email: string
+  fullName: string
+  lastLoginAt: string | null
+  disabled: boolean
+  createdAt: string
 }

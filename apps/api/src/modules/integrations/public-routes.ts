@@ -7,8 +7,10 @@ import { partners, webhookDeliveries } from '../../db/schema'
 import { AppError, badRequest, notFound, unauthorized, unprocessable } from '../../lib/errors'
 import { uploadShipmentDocumentFromPart } from '../shipments/documents'
 import { applyPartnerEvents } from './events'
-import { describeActionTarget, resolveActionToken } from './portal'
+import { describeActionTarget, portalActionEvent, resolveActionToken } from './portal'
 import { AdapterError, type NormalizedPartnerEvent, type PartnerRef } from './types'
+
+export { toRef as partnerRef }
 import { verifyStandardSignature } from './webhook'
 import { allowedDocumentHosts } from './worker'
 
@@ -100,24 +102,7 @@ export const partnerActionRoutes: FastifyPluginAsyncZod = async (app) => {
     const { token, partner, shipmentId } = await resolveActionToken(ctx, req.params.token)
     const b = req.body
     const taskKey = b.taskKey ?? token.taskKey ?? undefined
-    const now = ctx.now().toISOString()
-    let ev: NormalizedPartnerEvent
-    switch (b.action) {
-      case 'ACCEPT':
-        ev = { type: 'REQUEST_ACCEPTED', taskKey, externalRef: b.reference, message: b.note ?? 'Aceite confirmado pelo parceiro (portal-lite)', occurredAt: now }
-        break
-      case 'REJECT':
-        ev = { type: 'REQUEST_REJECTED', taskKey, externalRef: b.reference, message: b.note ?? 'Solicitação recusada pelo parceiro (portal-lite)', occurredAt: now }
-        break
-      case 'UPDATE_STATUS':
-        if (!b.taskStatus) throw badRequest('task_status_required')
-        ev = { type: 'TASK_STATUS', taskKey, externalRef: b.reference, canonicalStatus: b.taskStatus, partnerStatus: b.taskStatus, message: b.note ?? `Status atualizado pelo parceiro (portal-lite): ${b.taskStatus}`, occurredAt: now }
-        break
-      case 'SEND_QUOTE':
-        if (!b.quote) throw badRequest('quote_required')
-        ev = { type: 'QUOTE_RECEIVED', taskKey, message: `Cotação recebida: ${b.quote.amount} ${b.quote.currency}`, occurredAt: now, data: { ...b.quote, note: b.note } }
-        break
-    }
+    const ev = portalActionEvent(b, taskKey, ctx.now().toISOString(), 'portal-lite')
     const result = await applyPartnerEvents(ctx, toRef(partner), [ev], { shipmentId, taskKey })
     if (result.applied === 0) throw unprocessable(result.skipped[0]?.reason ?? 'not_applied', 'Não foi possível aplicar a atualização')
     return { ok: true }

@@ -2,9 +2,9 @@ import { eq } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import fp from 'fastify-plugin'
 import { jwtVerify, SignJWT } from 'jose'
-import type { CompanyType, MemberRole, OnboardingStatus, PlatformRole } from '@amazon-trade/shared'
+import type { CompanyType, MemberRole, OnboardingStatus, PartnerType, PlatformRole } from '@amazon-trade/shared'
 import type { AppContext } from '../context'
-import { companies, companyMembers, users } from '../db/schema'
+import { companies, companyMembers, partners, users } from '../db/schema'
 import { forbidden, unauthorized } from '../lib/errors'
 
 export interface AuthContext {
@@ -18,6 +18,8 @@ export interface AuthContext {
   }
   company: { id: string; type: CompanyType; legalName: string; onboardingStatus: OnboardingStatus; country: string } | null
   memberRole: MemberRole | null
+  /** Usuário de parceiro (portal do parceiro); só com o parceiro ativo. */
+  partner: { id: string; type: PartnerType; key: string; name: string } | null
   via: 'cookie' | 'bearer'
 }
 
@@ -74,10 +76,12 @@ async function loadAuth(ctx: AppContext, userId: string, via: 'cookie' | 'bearer
       user: users,
       company: companies,
       memberRole: companyMembers.role,
+      partner: partners,
     })
     .from(users)
     .leftJoin(companyMembers, eq(companyMembers.userId, users.id))
     .leftJoin(companies, eq(companies.id, companyMembers.companyId))
+    .leftJoin(partners, eq(partners.id, users.partnerId))
     .where(eq(users.id, userId))
     .limit(1)
   const row = rows[0]
@@ -102,6 +106,7 @@ async function loadAuth(ctx: AppContext, userId: string, via: 'cookie' | 'bearer
         }
       : null,
     memberRole: row.memberRole ?? null,
+    partner: row.partner && row.partner.active ? { id: row.partner.id, type: row.partner.type, key: row.partner.key, name: row.partner.name } : null,
   }
 }
 
@@ -154,6 +159,12 @@ export const requireMemberRole = (min: MemberRole) => async (req: FastifyRequest
   await requireAuth(req)
   const role = req.auth!.memberRole
   if (!role || ROLE_RANK[role] < ROLE_RANK[min]) throw forbidden('insufficient_role')
+}
+
+/** Usuário de parceiro ativo (portal do parceiro). */
+export const requirePartner = async (req: FastifyRequest) => {
+  await requireAuth(req)
+  if (!req.auth!.partner) throw forbidden('not_a_partner')
 }
 
 export const requirePlatformRole = (...roles: PlatformRole[]) => async (req: FastifyRequest) => {

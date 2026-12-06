@@ -30,7 +30,7 @@ export function SidebarShell({
   children,
 }: {
   user: SessionUser | null
-  area: 'exporter' | 'admin'
+  area: 'exporter' | 'admin' | 'partner'
   nav: NavItem[]
   tag?: string
   onboardingHref?: string
@@ -67,6 +67,12 @@ export function SidebarShell({
           )
         })}
       </ul>
+      {user.partner && (
+        <div className="border-t border-ink-100 p-4">
+          <p className="truncate text-xs font-medium text-ink-800">{user.partner.name}</p>
+          <p className="text-[11px] text-ink-500">{t(`partner.${user.partner.type}` as MessageKey)}</p>
+        </div>
+      )}
       {user.company && (
         <div className="border-t border-ink-100 p-4">
           <p className="truncate text-xs font-medium text-ink-800">{user.company.legalName}</p>
@@ -92,7 +98,7 @@ export function SidebarShell({
           </button>
           <div className="flex-1" />
           <div className="flex items-center gap-1">
-            <NotificationBell area={area} />
+            {area !== 'partner' && <NotificationBell area={area} />}
             <UserMenu user={user} />
           </div>
         </header>

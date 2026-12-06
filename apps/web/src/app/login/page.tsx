@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { AuthShell } from '@/components/layout/AuthShell'
 import { getT } from '@/lib/i18n-server'
+import { DemoQuickAccess } from './DemoQuickAccess'
 import { LoginForm } from './LoginForm'
 
 export const metadata = { title: 'Login' }
@@ -24,6 +25,7 @@ export default function LoginPage() {
       <Suspense>
         <LoginForm />
       </Suspense>
+      <DemoQuickAccess />
     </AuthShell>
   )
 }
