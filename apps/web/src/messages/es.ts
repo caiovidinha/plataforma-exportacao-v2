@@ -735,6 +735,7 @@ export const es: Record<MessageKey, string> = {
   'invoices.cancel': 'Cancelar nota',
   'invoices.cancel.title': '¿Cancelar esta nota?',
   'landing.cta.prelead': 'Prerregistrarse',
+  'landing.footer.prelead': 'Prerregistro de importador',
   'landing.cta.fullAccount': 'o crear la cuenta completa',
   'prelead.kicker': 'Importadores',
   'prelead.title': 'Prerregistro de importadores',

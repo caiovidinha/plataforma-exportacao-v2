@@ -102,9 +102,9 @@ export default function Landing() {
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">{t('landing.feat.kicker')}</p>
           <h2 className="mt-2 font-display text-xl font-medium tracking-tight text-ink-900 md:text-2xl">{t('landing.feat.title')}</h2>
         </div>
-        <div className="mt-8 grid gap-px border border-ink-200 bg-ink-200 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-px sm:border sm:border-ink-200 sm:bg-ink-200 lg:grid-cols-3">
           {features.map((f) => (
-            <article key={f.title} className="bg-white p-5 transition-colors hover:bg-brand-50/60">
+            <article key={f.title} className="border border-ink-200 bg-white p-5 transition-colors hover:bg-brand-50/60 sm:border-0">
               <span className={`grid h-9 w-9 place-items-center ${LIME} text-brand-950`}>
                 <f.icon className="h-4 w-4" />
               </span>
@@ -270,24 +270,53 @@ export default function Landing() {
             })}
           </div>
 
-          {/* versão vertical (mobile) */}
-          <div className="relative mt-8 md:hidden">
-            <div aria-hidden className="absolute bottom-6 left-[15px] top-6 w-[2px] bg-[#a9d43f]/50" />
-            <ol className="relative grid gap-8">
+          {/* versão vertical (mobile): o mesmo caminho pontilhado, de cima para baixo */}
+          <div className="relative mt-10 md:hidden">
+            <div aria-hidden className="absolute inset-0 opacity-[0.14] [background-image:radial-gradient(#a9d43f_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]" />
+            {/* trilho: faixa larga suave + linha + pontilhado, como no desktop */}
+            <div aria-hidden className="absolute bottom-8 left-[27px] top-8 w-[26px] -translate-x-1/2 rounded-full bg-[#a9d43f]/10" />
+            <div aria-hidden className="absolute bottom-8 left-[27px] top-8 w-px -translate-x-1/2 bg-[#a9d43f]/30" />
+            <div aria-hidden className="absolute bottom-8 left-[27px] top-8 w-[3px] -translate-x-1/2 [background-image:radial-gradient(circle,#a9d43f_1.4px,transparent_1.6px)] [background-size:3px_12px] [background-repeat:repeat-y]" />
+
+            <span aria-hidden className="relative z-10 ml-[15px] block w-6 text-[#a9d43f]"><MapPin className="h-6 w-6" /></span>
+            <ol className="relative mt-4 space-y-6">
               {MAIN_FLOW.map((stage, i) => {
                 const def = getStageDef(stage)
                 const Icon = STAGE_ICON[stage]!
+                const last = i === MAIN_FLOW.length - 1
+                const Between = [Truck, Ship, Sailboat][i]
                 return (
-                  <li key={stage} className="relative flex gap-4">
-                    <span className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full ${LIME} text-brand-950 ring-2 ring-brand-950`}><Icon className="h-4 w-4" /></span>
-                    <div>
-                      <h3 className="font-display text-sm font-medium">{i + 1}. {tr(def.title, locale)}</h3>
-                      <p className="mt-1 text-[11px] leading-relaxed text-brand-100/70">{tr(def.description, locale)}</p>
+                  <li key={stage} className="relative">
+                    <div className="flex gap-4">
+                      <div className="relative z-10 shrink-0">
+                        <span className="absolute -inset-2 rounded-full bg-[#a9d43f]/15" />
+                        <span className={`relative grid h-14 w-14 place-items-center rounded-full ${last ? 'bg-white' : LIME} text-brand-950 shadow-[0_0_0_4px_#07201a,0_0_0_5px_rgba(169,212,63,0.5)]`}>
+                          <Icon className="h-6 w-6" />
+                        </span>
+                        <span className="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-brand-950 font-display text-[11px] font-semibold text-[#a9d43f] ring-1 ring-[#a9d43f]/60">{i + 1}</span>
+                      </div>
+                      <div className="min-w-0 flex-1 border border-white/10 bg-white/[0.04] p-4">
+                        <h3 className="font-display text-sm font-medium">{tr(def.title, locale)}</h3>
+                        <p className="mt-1 text-xs leading-relaxed text-brand-100/70">{tr(def.description, locale)}</p>
+                        {stagePartners(stage).length > 0 && (
+                          <div className="mt-2.5 flex flex-wrap gap-1">
+                            {stagePartners(stage).slice(0, 3).map((p) => (
+                              <span key={p} className="border border-white/20 px-1.5 py-px text-[10px] text-brand-100/80">{tr(PARTNER_META[p].label, locale)}</span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </div>
+                    {Between && (
+                      <span aria-hidden className="relative z-10 ml-[13px] mt-3 grid h-7 w-7 place-items-center rounded-full bg-brand-900 text-brand-100/70 ring-1 ring-white/15">
+                        <Between className="h-3.5 w-3.5" />
+                      </span>
+                    )}
                   </li>
                 )
               })}
             </ol>
+            <span aria-hidden className="relative z-10 ml-[15px] mt-4 block w-6 text-[#a9d43f]"><Flag className="h-6 w-6" /></span>
           </div>
 
           {/* ramificações de exceção */}
@@ -329,11 +358,11 @@ export default function Landing() {
             <Logo tone="light" className="h-7" />
             <p className="mt-2 max-w-sm text-[11px] leading-relaxed">{t('landing.footer.about')}</p>
           </div>
-          <div className="flex items-center gap-5 text-xs">
-            <Link href="/login" className="hover:text-white">{t('landing.login')}</Link>
-            <Link href="/register" className="hover:text-white">{t('landing.register')}</Link>
-            <Link href="/pre-cadastro" className="hover:text-white">{t('landing.cta.prelead')}</Link>
-            <LocaleSwitch tone="light" />
+          <div className="flex flex-wrap items-center gap-2 text-xs md:gap-5">
+            <Link href="/login" className="whitespace-nowrap border border-white/20 px-3 py-2 hover:text-white md:border-0 md:p-0">{t('landing.login')}</Link>
+            <Link href="/register" className="whitespace-nowrap border border-white/20 px-3 py-2 hover:text-white md:border-0 md:p-0">{t('landing.register')}</Link>
+            <Link href="/pre-cadastro" className="whitespace-nowrap border border-white/20 px-3 py-2 hover:text-white md:border-0 md:p-0">{t('landing.footer.prelead')}</Link>
+            <LocaleSwitch tone="light" className="w-full whitespace-nowrap pt-2 md:w-auto md:pt-0" />
           </div>
         </div>
         <div className="border-t border-white/10 py-4 text-center text-xs text-brand-100/50">© {new Date().getFullYear()} Amazon Trade</div>

@@ -754,6 +754,7 @@ export const pt = {
   'invoices.cancel': 'Cancelar nota',
   'invoices.cancel.title': 'Cancelar esta nota?',
   'landing.cta.prelead': 'Fazer pré-cadastro',
+  'landing.footer.prelead': 'Pré-cadastro de importador',
   'landing.cta.fullAccount': 'ou criar a conta completa',
   'prelead.kicker': 'Importadores',
   'prelead.title': 'Pré-cadastro de importadores',

@@ -735,6 +735,7 @@ export const en: Record<MessageKey, string> = {
   'invoices.cancel': 'Cancel invoice',
   'invoices.cancel.title': 'Cancel this invoice?',
   'landing.cta.prelead': 'Pre-register',
+  'landing.footer.prelead': 'Importer pre-registration',
   'landing.cta.fullAccount': 'or create a full account',
   'prelead.kicker': 'Importers',
   'prelead.title': 'Importer pre-registration',
