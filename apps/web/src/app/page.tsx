@@ -11,7 +11,8 @@ import { getT } from '@/lib/i18n-server'
 /** Verde de destaque = o mesmo do botão "Log in" do banner. */
 const LIME = 'bg-[#a9d43f]'
 const GUTTER = 'px-[6%] md:px-[9%]'
-const VIDEO_ID = 'DSyAje9OG7g'
+/** Vídeo de apresentação servido pelo próprio site (public/video): português para PT, inglês para os demais idiomas. */
+const videoFor = (locale: string) => (locale === 'pt' ? 'amazon-trade-pt' : 'amazon-trade-en')
 
 /** Caminho sinuoso do diagrama (viewBox 1000×430) e posição (%) dos 5 marcos sobre ele. */
 const PATH = 'M 0,300 C 50,300 60,300 100,300 C 190,300 200,140 290,140 S 410,300 500,300 S 610,140 710,140 S 810,262 910,262 S 970,262 1000,262'
@@ -121,13 +122,16 @@ export default function Landing() {
             <p className="mt-2 text-sm text-brand-100/80">{t('landing.how.subtitle')}</p>
           </div>
           <div className="relative mx-auto mt-8 aspect-video w-full max-w-2xl shadow-2xl ring-1 ring-white/15">
-            <iframe
-              src={`https://www.youtube.com/embed/${VIDEO_ID}?rel=0&modestbranding=1`}
+            <video
+              key={videoFor(locale)}
+              src={`/video/${videoFor(locale)}.mp4`}
+              poster={`/video/${videoFor(locale)}.jpg`}
               title="Amazon Trade"
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="absolute inset-0 h-full w-full"
+              controls
+              playsInline
+              preload="none"
+              controlsList="nodownload"
+              className="absolute inset-0 h-full w-full bg-black object-contain"
             />
           </div>
           <ol className="mt-10 grid gap-px bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
