@@ -10,6 +10,10 @@ App nativo **só de acompanhamento** da exportação, com as mesmas etapas da pl
   (o PDF abre por um link assinado de 5 minutos) e histórico.
 - Português, inglês e espanhol (segue o idioma do aparelho; dá para trocar no topo).
 - Atualiza sozinho a cada minuto e ao puxar a tela.
+- **Demonstração** (botão "Ver demonstração" no login): entra como a exportadora de exemplo Castanhas do Xingu, com 7 embarques
+  em todas as etapas. Não usa servidor nem conta e nada muda sozinho. Os dados ficam em `src/demo/data.json` (tirados da
+  demonstração da plataforma; as datas são relativas ao dia em que o app é aberto) e os PDFs de exemplo em
+  `apps/web/public/app-demo/` (servidos por amazontrade.com.br).
 - Marca oficial: logo branca e foto do banner do site (`assets/brand/`); ícone e abertura gerados a partir delas
   por `node scripts/icons.mjs`. Se houver um ícone quadrado oficial para app, é só trocar `assets/icon.png` e os `android-icon-*`.
 

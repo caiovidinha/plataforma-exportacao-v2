@@ -70,9 +70,16 @@ export default function MyShipments() {
             </Pressable>
           </View>
         </View>
-        <Text style={styles.company} numberOfLines={1}>
-          {session.user?.company?.legalName}
-        </Text>
+        <View style={styles.companyRow}>
+          <Text style={styles.company} numberOfLines={1}>
+            {session.user?.company?.legalName}
+          </Text>
+          {session.demo && (
+            <View style={styles.demoPill}>
+              <Text style={styles.demoPillText}>{t('mine.demo')}</Text>
+            </View>
+          )}
+        </View>
         <Text style={styles.title}>{t('mine.title')}</Text>
         {items && (
           <Text style={styles.summary}>
@@ -160,7 +167,10 @@ const styles = StyleSheet.create({
   headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logout: { padding: 4 },
-  company: { color: 'rgba(255,255,255,0.65)', fontSize: 13, marginTop: 20, fontWeight: '600' },
+  companyRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 20 },
+  company: { color: 'rgba(255,255,255,0.65)', fontSize: 13, fontWeight: '600', flexShrink: 1 },
+  demoPill: { backgroundColor: colors.lime, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  demoPillText: { color: colors.brandDark, fontSize: 11, fontWeight: '700' },
   title: { color: colors.white, fontSize: 26, fontWeight: '700', marginTop: 2 },
   summary: { color: colors.lime, fontSize: 13, fontWeight: '600', marginTop: 4 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.white, borderRadius: radius.md, paddingHorizontal: 14, marginTop: 16 },

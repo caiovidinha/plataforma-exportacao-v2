@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Logo } from '@/components/Logo'
 import { Button, LangSwitch } from '@/components/ui'
@@ -48,23 +49,35 @@ export default function Login() {
             <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
           </View>
 
-          <View style={styles.card}>
-            <Text style={styles.label}>{t('login.email')}</Text>
-            <TextInput
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              textContentType="username"
-              returnKeyType="next"
-              style={styles.input}
-            />
-            <Text style={[styles.label, { marginTop: 14 }]}>{t('login.password')}</Text>
-            <TextInput value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" returnKeyType="go" onSubmitEditing={submit} style={styles.input} />
-            {error && <Text style={styles.error}>{error}</Text>}
-            <Button title={t('login.submit')} onPress={submit} loading={loading} disabled={!email || !password} style={{ marginTop: 18 }} />
-            <Text style={styles.help}>{t('login.help')}</Text>
+          <View>
+            <View style={styles.card}>
+              <Text style={styles.label}>{t('login.email')}</Text>
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                autoCapitalize="none"
+                autoComplete="email"
+                keyboardType="email-address"
+                textContentType="username"
+                returnKeyType="next"
+                style={styles.input}
+              />
+              <Text style={[styles.label, { marginTop: 14 }]}>{t('login.password')}</Text>
+              <TextInput value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" returnKeyType="go" onSubmitEditing={submit} style={styles.input} />
+              {error && <Text style={styles.error}>{error}</Text>}
+              <Button title={t('login.submit')} onPress={submit} loading={loading} disabled={!email || !password} style={{ marginTop: 18 }} />
+              <Text style={styles.help}>{t('login.help')}</Text>
+            </View>
+
+            {/* demonstração: exportadora de exemplo, sem conta e sem servidor */}
+            <Pressable accessibilityRole="button" onPress={session.enterDemo} style={({ pressed }) => [styles.demo, pressed && { opacity: 0.7 }]}>
+              <Ionicons name="play-circle-outline" size={22} color={colors.lime} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.demoTitle}>{t('login.demo')}</Text>
+                <Text style={styles.demoHint}>{t('login.demoHint')}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="rgba(255,255,255,0.7)" />
+            </Pressable>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -86,4 +99,7 @@ const styles = StyleSheet.create({
   input: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 13, fontSize: 16, color: colors.ink },
   error: { color: colors.danger, marginTop: 12, fontSize: 14 },
   help: { color: colors.muted, fontSize: 12, textAlign: 'center', marginTop: 14 },
+  demo: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, paddingHorizontal: 16, paddingVertical: 13, borderRadius: radius.xl, borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', backgroundColor: 'rgba(255,255,255,0.08)' },
+  demoTitle: { color: colors.white, fontSize: 15, fontWeight: '700' },
+  demoHint: { color: 'rgba(255,255,255,0.75)', fontSize: 12, marginTop: 2 },
 })

@@ -1,5 +1,6 @@
 import Constants from 'expo-constants'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { demoRequest, demoUser } from './demo'
 import { storage } from './storage'
 
 /** Mesmo formato de `TrackingDto` da API (packages/shared). */
@@ -74,7 +75,10 @@ interface Session {
   ready: boolean
   signedIn: boolean
   user: { fullName: string; email: string; company: { legalName: string; type: string } | null } | null
+  /** Demonstração: exportadora de exemplo, sem servidor (veja lib/demo.ts). */
+  demo: boolean
   login: (email: string, password: string) => Promise<void>
+  enterDemo: () => void
   logout: () => Promise<void>
   /** Chamada autenticada; renova o access token uma vez se expirou. */
   authed: <T>(path: string, init?: RequestInit) => Promise<T>
@@ -106,6 +110,9 @@ async function refresh(): Promise<boolean> {
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [user, setUser] = useState<Session['user']>(null)
+  const [demo, setDemo] = useState(false)
+  // lido por `authed` sem recriá-la (senão a carga inicial de /auth/me rodaria de novo e tiraria da demonstração)
+  const demoRef = useRef(false)
 
   /** Sessão perdida (refresh expirado/revogado): volta para o login. */
   const signedOut = useCallback(() => {
@@ -116,6 +123,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const authed = useCallback(
     async <T,>(path: string, init: RequestInit = {}) => {
+      if (demoRef.current) return demoRequest<T>(path)
       if (!access && !(await refresh())) throw signedOut()
       try {
         return await raw<T>(path, { ...init, token: access })
@@ -163,7 +171,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const enterDemo = useCallback(() => {
+    demoRef.current = true
+    setDemo(true)
+    setUser(demoUser)
+  }, [])
+
   const logout = useCallback(async () => {
+    if (demoRef.current) {
+      demoRef.current = false
+      setDemo(false)
+      setUser(null)
+      return
+    }
     const token = await storage.get(REFRESH_KEY)
     if (token) await raw('/auth/token/revoke', { method: 'POST', body: JSON.stringify({ refreshToken: token }) }).catch(() => undefined)
     await storage.remove(REFRESH_KEY)
@@ -171,7 +191,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }, [])
 
-  const value = useMemo<Session>(() => ({ ready, signedIn: !!user, user, login, logout, authed }), [ready, user, login, logout, authed])
+  const value = useMemo<Session>(() => ({ ready, signedIn: !!user, user, demo, login, enterDemo, logout, authed }), [ready, user, demo, login, enterDemo, logout, authed])
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>
 }
 
