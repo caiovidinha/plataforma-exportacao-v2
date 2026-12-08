@@ -106,7 +106,7 @@ export function OnboardingWizard() {
         <span className="text-sm font-semibold text-ink-700">{Math.round(state.submission.percent)}%</span>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <nav aria-label="steps" className="lg:sticky lg:top-24 lg:self-start">
           <ol className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
             {steps.map((s, i) => {

@@ -149,7 +149,7 @@ function PartnerCard({ partner, onEdit }: { partner: PartnerDto; onEdit: (p: Par
                   <code className="rounded bg-white px-1.5 py-0.5 text-xs text-ink-600">{(i.config.adapter as string) ?? t('admin.integration.adapterDefault')}</code>
                   <Badge tone={i.enabled ? 'green' : 'gray'}>{i.enabled ? t('admin.integration.on') : t('admin.integration.off')}</Badge>
                   <span className="text-xs text-ink-500">{i.lastHealthAt ? `${i.lastHealthOk ? '● ' : '○ '}${fmtRelative(i.lastHealthAt, locale)}` : t('admin.integration.neverTested')}</span>
-                  <span className="ml-auto flex gap-1">
+                  <span className="ml-auto flex flex-wrap gap-1">
                     <Button size="sm" variant="ghost" loading={test.isPending && test.variables === i.id} onClick={() => test.mutate(i.id)}><Zap className="h-3.5 w-3.5" /> {t('admin.integration.test')}</Button>
                     <Button size="sm" variant="ghost" onClick={() => rotate.mutate(i.id)}><RefreshCw className="h-3.5 w-3.5" /> {t('admin.integration.rotate')}</Button>
                     <Button size="sm" variant="secondary" onClick={() => onEdit(partner, env, i)}><Settings2 className="h-3.5 w-3.5" /> {t('common.edit')}</Button>

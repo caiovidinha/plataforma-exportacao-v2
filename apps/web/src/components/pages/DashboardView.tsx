@@ -25,7 +25,7 @@ export function DashboardView({ base }: { base: '/exporter' | '/store' }) {
     <div className="space-y-6">
       <PageHeader title={t('dashboard.hello', { name: user?.fullName.split(' ')[0] ?? '' })} subtitle={user?.company?.legalName} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {exporter ? (
           <Stat label={t('dashboard.products')} value={c.productsPublished ?? 0} hint={t('dashboard.productsTotal', { n: c.productsTotal ?? 0 })} icon={<PackageCheck className="h-4 w-4" />} />
         ) : (
@@ -48,7 +48,7 @@ export function DashboardView({ base }: { base: '/exporter' | '/store' }) {
         </Section>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Section title={t('dashboard.recentOrders')} actions={<Link href={`${base}/orders`} className="text-xs font-medium text-brand-700 hover:underline">{t('common.viewAll')}</Link>}>
           {!data.recentOrders.length ? (
             <EmptyState title={t('orders.empty')} action={!exporter ? <Link href="/store" className="btn-primary btn-sm">{t('store.nav.catalog')}</Link> : undefined} />
@@ -57,7 +57,7 @@ export function DashboardView({ base }: { base: '/exporter' | '/store' }) {
               {data.recentOrders.map((o) => (
                 <li key={o.id} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
-                    <Link href={`${base}/orders/${o.id}`} className="text-sm font-medium text-ink-900 hover:text-brand-700">{o.number}</Link>
+                    <Link href={`${base}/orders/${o.id}`} className="whitespace-nowrap text-sm font-medium text-ink-900 hover:text-brand-700">{o.number}</Link>
                     <p className="truncate text-xs text-ink-500">{o.productName} · {exporter ? o.importer.name : o.exporter.name}</p>
                   </div>
                   <span className="hidden text-sm tabular-nums text-ink-700 sm:block">{fmtMoney(o.totalLandedUsd, 'USD', locale, 0)}</span>

@@ -2,7 +2,7 @@
 import { Menu, X, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { SessionUser } from '@amazon-trade/shared'
 import { Logo } from '@/components/brand/Logo'
 import { cn } from '@/lib/cn'
@@ -39,6 +39,19 @@ export function SidebarShell({
   const t = useT()
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  // gaveta do celular: fecha ao trocar de página e com Esc; trava a rolagem da página por trás
+  useEffect(() => setOpen(false), [pathname])
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
   if (!user) return <PageLoader />
 
   const sidebar = (
@@ -85,24 +98,25 @@ export function SidebarShell({
   return (
     <div className="min-h-screen bg-ink-50">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-ink-200 bg-white lg:block">{sidebar}</aside>
-      {open && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-ink-900/40" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-72 bg-white shadow-pop">{sidebar}</aside>
-        </div>
-      )}
+      <div className={cn('fixed inset-0 z-40 lg:hidden', !open && 'pointer-events-none')} aria-hidden={!open} {...((!open ? { inert: '' } : {}) as object)}>
+        <div className={cn('absolute inset-0 bg-ink-900/40 transition-opacity duration-200', open ? 'opacity-100' : 'opacity-0')} onClick={() => setOpen(false)} />
+        <aside className={cn('absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-white shadow-pop transition-transform duration-200 ease-out', open ? 'translate-x-0' : '-translate-x-full')}>{sidebar}</aside>
+      </div>
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-ink-200 bg-white/90 px-4 backdrop-blur sm:px-8">
-          <button className="rounded-md p-2 text-ink-600 hover:bg-ink-100 lg:hidden" onClick={() => setOpen(true)} aria-label="open menu">
-            <Menu className="h-5 w-5" />
-          </button>
+          <div className="flex min-w-0 items-center gap-1 lg:hidden">
+            <button className="-ml-2 rounded-md p-2 text-ink-600 hover:bg-ink-100" onClick={() => setOpen(true)} aria-label="open menu" aria-expanded={open}>
+              <Menu className="h-5 w-5" />
+            </button>
+            <Link href={nav[0]?.href ?? '/'} aria-label="Amazon Trade"><Logo className="h-7" /></Link>
+          </div>
           <div className="flex-1" />
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             {area !== 'partner' && <NotificationBell area={area} />}
             <UserMenu user={user} />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
+        <main className="mx-auto w-full min-w-0 max-w-7xl px-4 py-5 sm:px-8 sm:py-8">
           {onboardingHref && <div className="mb-6 empty:hidden"><AccountBanners user={user} onboardingHref={onboardingHref} /></div>}
           {children}
         </main>

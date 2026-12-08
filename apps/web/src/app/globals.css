@@ -6,10 +6,19 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
     @apply bg-ink-50 text-ink-900 antialiased;
     font-feature-settings: 'cv11', 'ss01';
+    /* nada pode empurrar a página para o lado no celular (clip não quebra o position: sticky) */
+    overflow-x: clip;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  a, button, [role='button'], label, select, summary {
+    touch-action: manipulation;
   }
   * {
     @apply border-ink-200;
@@ -47,8 +56,9 @@
   }
 
   /* ---- formulários ---- */
+  /* 16px no celular: abaixo disso o Safari do iPhone dá zoom ao tocar no campo */
   .input {
-    @apply block w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25 disabled:bg-ink-100 disabled:text-ink-500;
+    @apply block w-full rounded-lg border border-ink-300 bg-white px-3 py-2 text-base text-ink-900 sm:text-sm placeholder:text-ink-400 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25 disabled:bg-ink-100 disabled:text-ink-500;
   }
   .input-error {
     @apply border-red-400 focus:border-red-500 focus:ring-red-500/20;
@@ -68,7 +78,7 @@
     @apply rounded-xl border border-ink-200 bg-white shadow-card;
   }
   .card-pad {
-    @apply card p-5;
+    @apply card p-4 sm:p-5;
   }
   .badge {
     @apply inline-flex items-center gap-1 rounded-none px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset;

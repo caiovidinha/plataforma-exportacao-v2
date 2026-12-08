@@ -52,10 +52,10 @@ function Catalog() {
             <h2 className="text-xl font-semibold text-ink-900">{q ? t('store.results', { q }) : t('store.catalog')}</h2>
             {data && <p className="mt-0.5 text-sm text-ink-500">{t('store.count', { n: data.total })}</p>}
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Select className="w-52" placeholder={t('store.filter.port')} value={originPort} onChange={(e) => setParam('originPort', e.target.value)} options={ORIGIN_PORTS.map((p) => ({ value: p.code, label: p.name }))} />
-            <Select className="w-40" placeholder={t('store.filter.incoterm')} value={incoterm} onChange={(e) => setParam('incoterm', e.target.value)} options={INCOTERMS.map((i) => ({ value: i, label: i }))} />
-            {(q || originPort || incoterm) && <Button variant="ghost" onClick={() => router.replace('/store')}>{t('store.clear')}</Button>}
+          <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:flex-wrap">
+            <Select className="w-full sm:w-52" placeholder={t('store.filter.port')} value={originPort} onChange={(e) => setParam('originPort', e.target.value)} options={ORIGIN_PORTS.map((p) => ({ value: p.code, label: p.name }))} />
+            <Select className="w-full sm:w-40" placeholder={t('store.filter.incoterm')} value={incoterm} onChange={(e) => setParam('incoterm', e.target.value)} options={INCOTERMS.map((i) => ({ value: i, label: i }))} />
+            {(q || originPort || incoterm) && <Button variant="ghost" className="col-span-2 sm:col-span-1" onClick={() => router.replace('/store')}>{t('store.clear')}</Button>}
           </div>
         </div>
 

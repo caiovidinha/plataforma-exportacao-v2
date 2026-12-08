@@ -62,34 +62,36 @@ export default function Landing() {
     <div className="bg-white">
       {/* ------------------------------------------------ banner: tudo em cqw => escala igual à imagem de referência (1599×587) */}
       <section className="relative isolate overflow-hidden bg-[#02260f] text-white">
-        <div className="relative min-h-[460px] sm:aspect-[2000/736] sm:min-h-0" style={{ containerType: 'inline-size' }}>
+        <div className="relative min-h-[520px] sm:aspect-[2000/736] sm:min-h-0" style={{ containerType: 'inline-size' }}>
           <Image src="/img/banner-lp.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover object-[72%_center]" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#02260f]/70 via-transparent to-transparent sm:hidden" />
+          {/* no celular a colagem fica atrás do texto: véu escuro para manter a leitura */}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#02260f]/85 via-[#02260f]/70 to-[#02260f]/40 sm:hidden" />
 
           <header className="absolute inset-x-0 top-0 flex items-center justify-between px-[6%] pt-5 sm:px-[8.9%] sm:pt-[1.6cqw]">
             <Link href="/" aria-label="Amazon Trade">
               <Logo tone="light" className="h-7 sm:h-[2.35cqw]" />
             </Link>
-                        <div className="flex items-center gap-3 sm:gap-[1.1cqw]">
-              <DemoLauncher label={t('landing.demo')} className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/10 px-4 py-1.5 font-display text-xs font-medium text-white backdrop-blur transition-colors hover:bg-white/20 sm:gap-[0.5cqw] sm:px-[1.4cqw] sm:py-[0.55cqw] sm:text-[1cqw]" />
+                        <div className="flex items-center gap-2.5 sm:gap-[1.1cqw]">
+              <DemoLauncher label={t('landing.demo')} className="hidden whitespace-nowrap items-center sm:inline-flex gap-2 rounded-full border border-white/60 bg-white/10 px-4 py-1.5 font-display text-xs font-medium text-white backdrop-blur transition-colors hover:bg-white/20 sm:gap-[0.5cqw] sm:px-[1.4cqw] sm:py-[0.55cqw] sm:text-[1cqw]" />
               <FlagSwitch />
-              <Link href="/login" className={`inline-flex items-center gap-2 rounded-full ${LIME} px-4 py-1.5 font-display text-xs font-medium text-brand-950 transition-colors hover:bg-[#bde253] sm:gap-[0.5cqw] sm:px-[1.5cqw] sm:py-[0.6cqw] sm:text-[1cqw]`}>
+              <Link href="/login" className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full ${LIME} px-4 py-1.5 font-display text-xs font-medium text-brand-950 transition-colors hover:bg-[#bde253] sm:gap-[0.5cqw] sm:px-[1.5cqw] sm:py-[0.6cqw] sm:text-[1cqw]`}>
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-950 sm:h-[0.45cqw] sm:w-[0.45cqw]" /> {t('landing.login')}
               </Link>
             </div>
           </header>
 
-          <div className="absolute left-[6%] top-[22%] max-w-[88%] font-display sm:left-[8.9%] sm:top-[24.5%] sm:max-w-[48%]">
+          <div className="absolute left-[6%] top-[19%] max-w-[88%] font-display sm:left-[8.9%] sm:top-[24.5%] sm:max-w-[48%]">
             <h1 className="text-[2rem] font-normal leading-[1.08] tracking-tight sm:max-w-[39cqw] sm:text-[3.7cqw]">{t('landing.hero.title')}</h1>
             <div className="mt-4 space-y-0.5 text-[0.95rem] font-light leading-snug text-white/95 sm:mt-[2.2cqw] sm:space-y-[0.15cqw] sm:text-[1.45cqw]">
               <p>{t('landing.hero.line1')}</p>
               <p>{t('landing.hero.line2')}</p>
               <p className="text-[0.82em] text-white/85">{t('landing.hero.line3')}</p>
             </div>
-            <div className="mt-6 flex flex-wrap gap-2 sm:hidden">
-              <Link href="/register?type=EXPORTER" className={`${LIME} px-4 py-2 text-xs font-semibold text-brand-950`}>{t('landing.cta.exporter')}</Link>
-              <Link href="/pre-cadastro" className="border border-white/50 px-4 py-2 text-xs font-semibold">{t('landing.cta.importer')}</Link>
+            <div className="mt-7 flex flex-wrap gap-2.5 sm:hidden">
+              <Link href="/register?type=EXPORTER" className={`${LIME} px-5 py-3 text-sm font-semibold text-brand-950`}>{t('landing.cta.exporter')}</Link>
+              <Link href="/pre-cadastro" className="border border-white/60 bg-white/5 px-5 py-3 text-sm font-semibold backdrop-blur">{t('landing.cta.importer')}</Link>
             </div>
+            <DemoLauncher label={t('landing.demo')} className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/10 px-4 py-2 font-display text-xs font-medium text-white backdrop-blur sm:hidden" />
           </div>
         </div>
       </section>

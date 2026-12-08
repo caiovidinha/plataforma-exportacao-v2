@@ -23,7 +23,7 @@ export default function AdminHome() {
   return (
     <div>
       <PageHeader title={t('admin.overview.title')} subtitle={t('admin.overview.subtitle')} />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {link('/admin/compliance', <Stat label={t('admin.kpi.pendingReview')} value={data.companiesPendingReview} icon={<ShieldCheck className="h-4 w-4" />} hint={t('admin.kpi.approved', { n: data.companiesApproved })} />)}
         {link('/admin/orders', <Stat label={t('admin.kpi.ordersAwaiting')} value={data.ordersAwaiting} icon={<ShoppingBag className="h-4 w-4" />} />)}
         {link('/admin/shipments', <Stat label={t('admin.kpi.shipments')} value={data.shipmentsInProgress} icon={<Ship className="h-4 w-4" />} hint={data.shipmentsDispute ? t('admin.kpi.dispute', { n: data.shipmentsDispute }) : undefined} />)}

@@ -55,7 +55,7 @@ export default function PartnerIntegration() {
         />
       </Section>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {ways.map((w) => (
           <div key={w.title} className="card-pad">
             <div className="flex items-center justify-between">

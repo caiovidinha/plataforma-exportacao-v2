@@ -319,7 +319,7 @@ export default function PartnerShipmentPage({ params }: { params: { id: string }
         actions={<Link href="/partner/shipments" className="btn-ghost">← {t('common.back')}</Link>}
       />
       <StageStepper shipment={asShipment} />
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-6">
           <TaskList shipment={s} />
           {carrier && open && <TrackingForm shipment={s} />}

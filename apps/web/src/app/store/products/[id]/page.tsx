@@ -95,7 +95,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
         <Link href="/store" className="hover:text-brand-700">{t('store.nav.catalog')}</Link> <span className="mx-1.5">/</span> <span className="text-ink-800">{p.name}</span>
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
         <div className="min-w-0 space-y-6">
           <div className="card overflow-hidden">
             <div className="aspect-[16/10] bg-ink-100">

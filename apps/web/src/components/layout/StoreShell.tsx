@@ -59,18 +59,28 @@ export function StoreShell({ user, children }: { user: SessionUser | null; child
           </div>
         </div>
         <nav className={cn('border-t border-ink-100 bg-white', open ? 'block' : 'hidden md:block')}>
-          <ul className="store-gutter flex flex-col md:flex-row md:gap-1">
+          {/* no celular a busca e o idioma ficam dentro do menu */}
+          <form onSubmit={(e) => { search(e); setOpen(false) }} className="store-gutter pt-3 md:hidden">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('store.search')} className="input bg-ink-50 py-2.5 pl-10 pr-4" enterKeyHint="search" />
+            </div>
+          </form>
+          <ul className="store-gutter flex flex-col py-1 md:flex-row md:gap-1 md:py-0">
             {nav.map((n) => {
               const active = n.exact ? pathname === n.href : pathname.startsWith(n.href)
               return (
                 <li key={n.href}>
-                  <Link href={n.href} onClick={() => setOpen(false)} className={cn('flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium transition-colors', active ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-500 hover:text-ink-800')}>
+                  <Link href={n.href} onClick={() => setOpen(false)} className={cn('flex items-center gap-2 border-l-2 px-3 py-3 text-sm font-medium transition-colors md:border-b-2 md:border-l-0', active ? 'border-brand-600 bg-brand-50/60 text-brand-700 md:bg-transparent' : 'border-transparent text-ink-500 hover:text-ink-800')}>
                     <n.icon className="h-4 w-4" /> {n.label}
                   </Link>
                 </li>
               )
             })}
           </ul>
+          <div className="store-gutter border-t border-ink-100 py-3 md:hidden">
+            <LocaleSwitch />
+          </div>
         </nav>
       </header>
 

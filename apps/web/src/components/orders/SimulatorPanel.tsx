@@ -41,7 +41,7 @@ export function SimulatorPanel({ source }: { source: 'mine' | 'catalog' }) {
       {!products.length ? (
         <EmptyState title={t('simulator.empty')} />
       ) : (
-        <div className="grid gap-6 xl:grid-cols-[22rem_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[22rem_minmax(0,1fr)]">
           <Section title={<span className="flex items-center gap-2"><Calculator className="h-4 w-4 text-brand-600" /> {t('sim.title')}</span>}>
             <div className="grid grid-cols-2 gap-3">
               <Field label={t('simulator.product')} className="col-span-2">

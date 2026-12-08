@@ -87,7 +87,7 @@ export function Section({ title, description, actions, children, className }: { 
   return (
     <section className={cn('card', className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-100 px-5 py-3.5">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-100 px-4 py-3.5 sm:px-5">
           <div>
             <h2 className="text-sm font-semibold text-ink-900">{title}</h2>
             {description && <p className="mt-0.5 text-xs text-ink-500">{description}</p>}
@@ -95,17 +95,17 @@ export function Section({ title, description, actions, children, className }: { 
           {actions}
         </header>
       )}
-      <div className="p-5">{children}</div>
+      <div className="p-4 sm:p-5">{children}</div>
     </section>
   )
 }
 
 export function Stat({ label, value, hint, icon }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="card-pad">
-      <div className="flex items-center justify-between text-ink-500">
-        <span className="text-xs font-medium uppercase tracking-wide">{label}</span>
-        {icon}
+    <div className="card-pad min-w-0">
+      <div className="flex items-start justify-between gap-2 text-ink-500">
+        <span className="text-[11px] font-medium uppercase leading-snug tracking-wide sm:text-xs">{label}</span>
+        <span className="shrink-0">{icon}</span>
       </div>
       <div className="mt-2 text-2xl font-semibold tracking-tight text-ink-900">{value}</div>
       {hint && <div className="mt-1 text-xs text-ink-500">{hint}</div>}

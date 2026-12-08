@@ -1,7 +1,7 @@
 'use client'
 import { AlertTriangle, CheckCircle2, Circle, Clock, Copy, Download, FlaskConical, Upload } from 'lucide-react'
 import Link from 'next/link'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { getStageDef, MAIN_FLOW, SHIPMENT_DOCUMENT_TYPES, STAGE_DEFS, type ShipmentDocumentDto, type ShipmentDto, type ShipmentEventDto, type ShipmentStage, type TaskStatus } from '@amazon-trade/shared'
 import { InvoicesPanel } from '@/components/invoices/InvoicesPanel'
@@ -22,14 +22,21 @@ export function StageStepper({ shipment }: { shipment: ShipmentDto }) {
   const t = useT()
   const idx = MAIN_FLOW.indexOf(shipment.stage)
   const exception = idx < 0
+  const listRef = useRef<HTMLOListElement>(null)
+  // no celular a faixa de etapas rola na horizontal: começa mostrando a etapa atual
+  useEffect(() => {
+    const ol = listRef.current
+    const current = ol?.querySelector<HTMLElement>('[data-current]')
+    if (ol && current && ol.scrollWidth > ol.clientWidth) ol.scrollLeft = current.offsetLeft - ol.offsetLeft - 2
+  }, [idx])
   return (
     <div>
-      <ol className="grid gap-2 sm:grid-cols-5">
+      <ol ref={listRef} className="flex snap-x gap-2 overflow-x-auto p-0.5 pb-1.5 scroll-thin sm:grid sm:grid-cols-5 sm:overflow-visible sm:p-0">
         {MAIN_FLOW.map((stage, i) => {
           const done = shipment.status === 'COMPLETED' || (!exception && i < idx) || (exception && i <= MAIN_FLOW.indexOf('MERCADORIA_LIBERADA'))
           const active = !exception && i === idx && shipment.status !== 'COMPLETED'
           return (
-            <li key={stage} className={cn('rounded-xl border p-3', done ? 'border-brand-200 bg-brand-50' : active ? 'border-brand-600 bg-white ring-1 ring-brand-600' : 'border-ink-200 bg-white')}>
+            <li key={stage} data-current={active || undefined} className={cn('w-36 shrink-0 snap-start rounded-xl border p-3 sm:w-auto', done ? 'border-brand-200 bg-brand-50' : active ? 'border-brand-600 bg-white ring-1 ring-brand-600' : 'border-ink-200 bg-white')}>
               <div className="flex items-center gap-2 text-xs font-semibold">
                 {done ? <CheckCircle2 className="h-4 w-4 text-brand-600" /> : active ? <Clock className="h-4 w-4 text-brand-600" /> : <Circle className="h-4 w-4 text-ink-300" />}
                 <span className={cn(done || active ? 'text-brand-800' : 'text-ink-400')}>{String(i + 1).padStart(2, '0')}</span>
@@ -172,8 +179,8 @@ function Documents({ shipmentId, viewer }: { shipmentId: string; viewer: Shipmen
       title={t('shipment.documents')}
       actions={
         viewer !== 'importer' && (
-          <div className="flex items-center gap-2">
-            <Select className="w-52 py-1.5 text-xs" value={type} onChange={(e) => setType(e.target.value)} options={SHIPMENT_DOCUMENT_TYPES.map((d) => ({ value: d, label: enumLabel('shipDoc', d) }))} />
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <Select className="min-w-0 flex-1 py-1.5 sm:w-52 sm:flex-none sm:text-xs" value={type} onChange={(e) => setType(e.target.value)} options={SHIPMENT_DOCUMENT_TYPES.map((d) => ({ value: d, label: enumLabel('shipDoc', d) }))} />
             <input ref={fileRef} type="file" hidden accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => e.target.files?.[0] && upload.mutate(e.target.files[0])} />
             <Button size="sm" variant="secondary" loading={upload.isPending} onClick={() => fileRef.current?.click()}>
               <Upload className="h-3.5 w-3.5" /> {t('documents.upload')}
@@ -308,7 +315,7 @@ export function ShipmentDetail({ id, viewer, backHref, embedded }: { id: string;
       )}
       <StageStepper shipment={shipment} />
       {viewer === 'admin' && <AdminTools shipment={shipment} />}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-6">
           <Tasks shipment={shipment} viewer={viewer} />
           <InvoicesPanel shipmentId={shipment.id} canEdit={viewer !== 'importer'} />

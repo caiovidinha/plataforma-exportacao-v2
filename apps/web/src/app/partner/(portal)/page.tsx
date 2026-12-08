@@ -32,14 +32,14 @@ export default function PartnerHome() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat label={t('pp.stat.pending')} value={c.openTasks} hint={t('pp.stat.pendingHint')} icon={<ClipboardList className="h-4 w-4" />} />
         <Stat label={t('pp.stat.active')} value={c.activeShipments} icon={<Ship className="h-4 w-4" />} />
         <Stat label={t('pp.stat.completed')} value={c.completedShipments} icon={<CheckCircle2 className="h-4 w-4" />} />
         <Stat label={t('pp.stat.documents')} value={c.documents} icon={<FileUp className="h-4 w-4" />} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Section title={t('pp.pending.title')} description={t('pp.pending.hint')} actions={<Link href="/partner/shipments" className="text-xs font-medium text-brand-700 hover:underline">{t('common.viewAll')}</Link>}>
           {!data.pending.length ? (
             <EmptyState icon={<CheckCircle2 className="h-6 w-6" />} title={t('pp.pending.empty')} description={t('pp.pending.emptyHint')} />

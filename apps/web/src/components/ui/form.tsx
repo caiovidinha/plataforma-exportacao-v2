@@ -89,7 +89,7 @@ export function TagsInput({ value, onChange, placeholder, validate }: { value: s
             } else if (e.key === 'Backspace' && !draft && value.length) onChange(value.slice(0, -1))
           }}
           onBlur={add}
-          className="min-w-[8rem] flex-1 border-0 bg-transparent px-1.5 py-1 text-sm outline-none placeholder:text-ink-400 focus:ring-0"
+          className="min-w-[8rem] flex-1 border-0 bg-transparent px-1.5 py-1 text-base outline-none sm:text-sm placeholder:text-ink-400 focus:ring-0"
         />
       </div>
     </div>
