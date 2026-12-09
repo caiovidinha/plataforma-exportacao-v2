@@ -83,6 +83,8 @@ export const es: Record<MessageKey, string> = {
   'landing.feat6.text': 'Accede a estudios de Apex-Brasil, CNA y Proex y a boletines del MAPA directamente en el panel — sin salir de la plataforma.',
   'landing.demo': 'Ver demostración',
   'landing.login': 'Log in',
+  'landing.integrated': 'Integrada con:',
+  'landing.folder': 'Descargar folleto (PDF)',
   'landing.nav.how': 'Cómo funciona',
   'landing.nav.partners': 'Socios',
   'landing.nav.process': 'Proceso',

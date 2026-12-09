@@ -85,6 +85,8 @@ export const en: Record<MessageKey, string> = {
   'landing.process.exception': 'Exception branch',
   'landing.demo': 'Watch demo',
   'landing.login': 'Log in',
+  'landing.integrated': 'Integrated with:',
+  'landing.folder': 'Download brochure (PDF)',
   'landing.nav.how': 'How it works',
   'landing.nav.partners': 'Partners',
   'landing.nav.process': 'Process',

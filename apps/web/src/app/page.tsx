@@ -1,4 +1,5 @@
-import { Anchor, ArrowRight, BadgeCheck, BadgeDollarSign, Boxes, Calculator, FileCheck2, Flag, Handshake, Landmark, LineChart, Lock, MapPin, PackageCheck, Route, Sailboat, ShieldCheck, Ship, Tags, Truck, Wallet, type LucideIcon } from 'lucide-react'
+import { Anchor, ArrowRight, Download, BadgeCheck, BadgeDollarSign, Boxes, Calculator, FileCheck2, Flag, Handshake, Landmark, LineChart, Lock, MapPin, PackageCheck, Route, Sailboat, ShieldCheck, Ship, Tags, Truck, Wallet, type LucideIcon } from 'lucide-react'
+import { Hind } from 'next/font/google'
 import Image from 'next/image'
 import Link from 'next/link'
 import { getStageDef, MAIN_FLOW, PARTNER_META, tr, type PartnerType } from '@amazon-trade/shared'
@@ -11,8 +12,15 @@ import { getT } from '@/lib/i18n-server'
 /** Verde de destaque = o mesmo do botão "Log in" do banner. */
 const LIME = 'bg-[#a9d43f]'
 const GUTTER = 'px-[6%] md:px-[9%]'
+/** Banner na fonte da arte (Nirmala UI / Segoe UI, presentes no Windows); fora dele, Hind (humanista de desenho próximo). */
+const heroFont = Hind({ subsets: ['latin'], weight: ['300', '400', '700'], variable: '--font-hero', display: 'swap' })
+const HERO_FONT = '"Nirmala UI", "Segoe UI", var(--font-hero), system-ui, sans-serif'
+const PILL = 'inline-flex items-center whitespace-nowrap rounded-full bg-[#a9cf48] text-[#363432] transition-colors hover:bg-[#bde253]'
 /** Vídeo de apresentação servido pelo próprio site (public/video): português para PT, inglês para os demais idiomas. */
 const videoFor = (locale: string) => (locale === 'pt' ? 'amazon-trade-pt' : 'amazon-trade-en')
+/** Folder (PDF) por idioma: versão vertical para celular, versão em lâminas para desktop (public/folder). */
+const folderFor = (locale: string, format: 'mobile' | 'desktop') => `/folder/amazon-trade-${['pt', 'en', 'es'].includes(locale) ? locale : 'en'}-${format}.pdf`
+const FOLDER_BTN = `items-center gap-2 ${LIME} px-4 py-2 text-xs font-semibold text-brand-950 hover:bg-[#bde253]`
 
 /** Caminho sinuoso do diagrama (viewBox 1000×430) e posição (%) dos 5 marcos sobre ele. */
 const PATH = 'M 0,300 C 50,300 60,300 100,300 C 190,300 200,140 290,140 S 410,300 500,300 S 610,140 710,140 S 810,262 910,262 S 970,262 1000,262'
@@ -60,39 +68,60 @@ export default function Landing() {
 
   return (
     <div className="bg-white">
-      {/* ------------------------------------------------ banner: tudo em cqw => escala igual à imagem de referência (1599×587) */}
-      <section className="relative isolate overflow-hidden bg-[#02260f] text-white">
-        <div className="relative min-h-[520px] sm:aspect-[2000/736] sm:min-h-0" style={{ containerType: 'inline-size' }}>
-          <Image src="/img/banner-lp.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover object-[72%_center]" />
-          {/* no celular a colagem fica atrás do texto: véu escuro para manter a leitura */}
-          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#02260f]/85 via-[#02260f]/70 to-[#02260f]/40 sm:hidden" />
-
-          <header className="absolute inset-x-0 top-0 flex items-center justify-between px-[6%] pt-5 sm:px-[8.9%] sm:pt-[1.6cqw]">
+      {/* ------------------------------------------------ banner: layouts de referência (celular 1080×1400, desktop 1600×588); tudo em cqw => escala igual à arte */}
+      <section className={`${heroFont.variable} relative isolate overflow-hidden bg-[#02260f] text-white`} style={{ fontFamily: HERO_FONT }}>
+        {/* celular: fundo 1543×2000 com a faixa de castanhas e os selos já na arte */}
+        <div className="relative aspect-[1543/2000] md:hidden" style={{ containerType: 'inline-size' }}>
+          <Image src="/img/hero-mobile.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
+          <header className="absolute inset-x-[6.3cqw] top-[6.4cqw] flex items-center justify-between">
             <Link href="/" aria-label="Amazon Trade">
-              <Logo tone="light" className="h-7 sm:h-[2.35cqw]" />
+              <Logo tone="light" className="h-[7.2cqw]" />
             </Link>
-                        <div className="flex items-center gap-2.5 sm:gap-[1.1cqw]">
-              <DemoLauncher label={t('landing.demo')} className="hidden whitespace-nowrap items-center sm:inline-flex gap-2 rounded-full border border-white/60 bg-white/10 px-4 py-1.5 font-display text-xs font-medium text-white backdrop-blur transition-colors hover:bg-white/20 sm:gap-[0.5cqw] sm:px-[1.4cqw] sm:py-[0.55cqw] sm:text-[1cqw]" />
-              <FlagSwitch />
-              <Link href="/login" className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full ${LIME} px-4 py-1.5 font-display text-xs font-medium text-brand-950 transition-colors hover:bg-[#bde253] sm:gap-[0.5cqw] sm:px-[1.5cqw] sm:py-[0.6cqw] sm:text-[1cqw]`}>
-                <span className="h-1.5 w-1.5 rounded-full bg-brand-950 sm:h-[0.45cqw] sm:w-[0.45cqw]" /> {t('landing.login')}
+            <div className="flex items-center gap-[2.7cqw]">
+              <FlagSwitch className="gap-[2.2cqw]" flagClassName="h-[4.45cqw] w-[4.45cqw] min-h-5 min-w-5" />
+              <Link href="/login" className={`${PILL} h-[4.25cqw] min-h-6 w-[12.9cqw] min-w-16 justify-center gap-[1.2cqw] text-[max(2.75cqw,11px)]`}>
+                <span className="h-[1.3cqw] min-h-1.5 w-[1.3cqw] min-w-1.5 rounded-full bg-[#363432]" /> {t('landing.login')}
               </Link>
             </div>
           </header>
-
-          <div className="absolute left-[6%] top-[19%] max-w-[88%] font-display sm:left-[8.9%] sm:top-[24.5%] sm:max-w-[48%]">
-            <h1 className="text-[2rem] font-normal leading-[1.08] tracking-tight sm:max-w-[39cqw] sm:text-[3.7cqw]">{t('landing.hero.title')}</h1>
-            <div className="mt-4 space-y-0.5 text-[0.95rem] font-light leading-snug text-white/95 sm:mt-[2.2cqw] sm:space-y-[0.15cqw] sm:text-[1.45cqw]">
+          <div className="absolute inset-x-[14cqw] top-[27.7cqw] text-center">
+            <h1 className="text-[7.8cqw] font-bold leading-[1.02]">{t('landing.hero.title')}</h1>
+            <div className="mt-[3.91cqw] text-[4.07cqw] font-light leading-[1.25]">
               <p>{t('landing.hero.line1')}</p>
               <p>{t('landing.hero.line2')}</p>
-              <p className="text-[0.82em] text-white/85">{t('landing.hero.line3')}</p>
             </div>
-            <div className="mt-7 flex flex-wrap gap-2.5 sm:hidden">
-              <Link href="/register?type=EXPORTER" className={`${LIME} px-5 py-3 text-sm font-semibold text-brand-950`}>{t('landing.cta.exporter')}</Link>
-              <Link href="/pre-cadastro" className="border border-white/60 bg-white/5 px-5 py-3 text-sm font-semibold backdrop-blur">{t('landing.cta.importer')}</Link>
-            </div>
-            <DemoLauncher label={t('landing.demo')} className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/10 px-4 py-2 font-display text-xs font-medium text-white backdrop-blur sm:hidden" />
+            <p className="mt-[2.52cqw] text-[3.1cqw] font-light leading-[1.22]">{t('landing.hero.line3')}</p>
           </div>
+          <div className="absolute inset-x-[15.2cqw] top-[97.7cqw] grid grid-cols-2 gap-[4.6cqw] text-[3.17cqw] font-light">
+            <Link href="/pre-cadastro" className="grid h-[8.4cqw] place-items-center border-[0.2cqw] border-[#c0e2b9] text-[#c0e2b9] transition-colors hover:bg-[#c0e2b9]/10">{t('landing.cta.importer')}</Link>
+            <Link href="/register?type=EXPORTER" className="grid h-[8.4cqw] place-items-center bg-[#c3e2ae] text-[#0b3d1d] transition-colors hover:bg-[#d3edc2]">{t('landing.cta.exporter')}</Link>
+          </div>
+          <p className="absolute inset-x-0 top-[114.6cqw] text-center text-[max(1.62cqw,9px)] text-[#a9cf6e]">{t('landing.integrated')}</p>
+        </div>
+
+        {/* desktop: fundo 2000×736 com a colagem e os selos já na arte */}
+        <div className="relative hidden aspect-[2000/736] md:block" style={{ containerType: 'inline-size' }}>
+          <Image src="/img/hero-desktop.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
+          <header className="absolute left-[9cqw] right-[9.5cqw] top-[1.94cqw] flex items-start justify-between">
+            <Link href="/" aria-label="Amazon Trade">
+              <Logo tone="light" className="h-[2.05cqw] min-h-7" />
+            </Link>
+            <div className="flex items-center gap-[0.75cqw]">
+              <FlagSwitch className="gap-[0.42cqw]" flagClassName="h-[1.22cqw] w-[1.22cqw] min-h-5 min-w-5" />
+              <Link href="/login" className={`${PILL} h-[1.25cqw] min-h-5 w-[3.94cqw] min-w-[52px] justify-center gap-[0.38cqw] text-[max(0.84cqw,11px)]`}>
+                <span className="h-[0.42cqw] min-h-1.5 w-[0.42cqw] min-w-1.5 rounded-full bg-[#363432]" /> {t('landing.login')}
+              </Link>
+            </div>
+          </header>
+          <div className="absolute left-[8.95cqw] top-[9.47cqw] max-w-[40cqw]">
+            <h1 className="text-[3.92cqw] font-bold leading-[1.02]">{t('landing.hero.title')}</h1>
+            <div className="mt-[1.73cqw] text-[1.57cqw] font-light leading-[1.39]">
+              <p>{t('landing.hero.line1')}</p>
+              <p>{t('landing.hero.line2')}</p>
+            </div>
+            <p className="mt-[1.96cqw] text-[max(1.195cqw,11px)] font-light">{t('landing.hero.line3')}</p>
+          </div>
+          <p className="absolute left-[8.9cqw] top-[29.2cqw] text-[max(1.08cqw,10px)] text-[#aad46e]">{t('landing.integrated')}</p>
         </div>
       </section>
 
@@ -135,6 +164,15 @@ export default function Landing() {
               controlsList="nodownload"
               className="absolute inset-0 h-full w-full bg-black object-contain"
             />
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <a href={folderFor(locale, 'mobile')} target="_blank" rel="noopener" className={`inline-flex ${FOLDER_BTN} md:hidden`}>
+              <Download className="h-4 w-4" /> {t('landing.folder')}
+            </a>
+            <a href={folderFor(locale, 'desktop')} target="_blank" rel="noopener" className={`hidden ${FOLDER_BTN} md:inline-flex`}>
+              <Download className="h-4 w-4" /> {t('landing.folder')}
+            </a>
+            <DemoLauncher label={t('landing.demo')} className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/10 px-4 py-2 font-display text-xs font-medium text-white transition-colors hover:bg-white/20" />
           </div>
           <ol className="mt-10 grid gap-px bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((s, i) => (
@@ -362,6 +400,8 @@ export default function Landing() {
             <Link href="/login" className="whitespace-nowrap border border-white/20 px-3 py-2 hover:text-white md:border-0 md:p-0">{t('landing.login')}</Link>
             <Link href="/register" className="whitespace-nowrap border border-white/20 px-3 py-2 hover:text-white md:border-0 md:p-0">{t('landing.register')}</Link>
             <Link href="/pre-cadastro" className="whitespace-nowrap border border-white/20 px-3 py-2 hover:text-white md:border-0 md:p-0">{t('landing.footer.prelead')}</Link>
+            <a href={folderFor(locale, 'mobile')} target="_blank" rel="noopener" className="whitespace-nowrap border border-white/20 px-3 py-2 hover:text-white md:hidden">{t('landing.folder')}</a>
+            <a href={folderFor(locale, 'desktop')} target="_blank" rel="noopener" className="hidden whitespace-nowrap hover:text-white md:inline">{t('landing.folder')}</a>
             <LocaleSwitch tone="light" className="w-full whitespace-nowrap pt-2 md:w-auto md:pt-0" />
           </div>
         </div>

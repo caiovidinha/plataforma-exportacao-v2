@@ -11,6 +11,15 @@ const display = Montserrat({ subsets: ['latin'], variable: '--font-display', dis
 export const metadata: Metadata = {
   title: { default: 'Amazon Trade', template: '%s · Amazon Trade' },
   description: 'Plataforma de exportação de castanha-do-brasil: cadastro verificado, simulação transparente e acompanhamento ponta a ponta com parceiros logísticos.',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
+  manifest: '/site.webmanifest',
 }
 export const viewport: Viewport = { themeColor: '#1b6145', width: 'device-width', initialScale: 1 }
 

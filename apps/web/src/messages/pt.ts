@@ -89,6 +89,8 @@ export const pt = {
   'landing.process.exception': 'Ramo de exceção',
   'landing.demo': 'Ver demonstração',
   'landing.login': 'Log in',
+  'landing.integrated': 'Integrada com:',
+  'landing.folder': 'Baixar folder (PDF)',
   'landing.nav.how': 'Como funciona',
   'landing.nav.partners': 'Parceiros',
   'landing.nav.process': 'Processo',

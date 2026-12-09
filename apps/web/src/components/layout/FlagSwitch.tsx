@@ -28,7 +28,7 @@ const ES = (
 
 export const FLAGS = { pt: BR, en: US, es: ES }
 
-export function FlagSwitch({ className }: { className?: string }) {
+export function FlagSwitch({ className, flagClassName }: { className?: string; flagClassName?: string }) {
   const locale = useLocale()
   const set = useSetLocale()
   return (
@@ -40,7 +40,7 @@ export function FlagSwitch({ className }: { className?: string }) {
           aria-label={label}
           aria-pressed={locale === l}
           onClick={() => set(l)}
-          className={cn('h-6 w-6 overflow-hidden rounded-full ring-2 sm:h-[1.75cqw] sm:w-[1.75cqw] ring-offset-0 transition-opacity', locale === l ? 'opacity-100 ring-white/80' : 'opacity-70 ring-transparent hover:opacity-100')}
+          className={cn('h-6 w-6 overflow-hidden rounded-full ring-2 ring-offset-0 transition-opacity', flagClassName, locale === l ? 'opacity-100 ring-white/80' : 'opacity-70 ring-transparent hover:opacity-100')}
         >
           {flag}
         </button>
